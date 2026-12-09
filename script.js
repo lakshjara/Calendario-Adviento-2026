@@ -21,23 +21,9 @@ const surprises = [
 ];
 // para agregar fotos: photo: "fotos/recuerdo.jpg" dentro de una sorpresa
 
-// Posiciones en el viewBox, en orden de lectura.
-const openings = [
-  { x: 78, y: 140, shape: "window-gable", symbol: "love-heart" },
-  { x: 186, y: 109, shape: "window-gable", symbol: "olive-branch" },
-  { x: 336, y: 157, shape: "window-gable", symbol: "peace-dove" },
-  { x: 438, y: 158, shape: "window-gable", symbol: "hope-candle" },
-  { x: 70, y: 301, shape: "window-square", symbol: "angel" },
-  { x: 186, y: 299, shape: "window-square", symbol: "love-heart" },
-  { x: 336, y: 313, shape: "window-square", symbol: "faith-cross" },
-  { x: 433, y: 315, shape: "window-square", symbol: "love-heart" },
-  { x: 68, y: 460, shape: "window-arch", symbol: "olive-branch" },
-  { x: 330, y: 455, shape: "window-arch", symbol: "peace-dove" },
-  { x: 422, y: 457, shape: "window-arch", symbol: "hope-candle" },
-  { x: 185, y: 462, shape: "door-shape", symbol: "love-heart" }
-];
 const svgNamespace = "http://www.w3.org/2000/svg";
-const calendar = document.getElementById("calendar");
+const xlinkNamespace = "http://www.w3.org/1999/xlink";
+const controls = [...document.querySelectorAll("#calendar .opening")];
 const modal = document.getElementById("gift");
 
 // Guarda y recupera las sorpresas abiertas.
@@ -47,41 +33,13 @@ try { openedSurpriseIndexes = JSON.parse(localStorage.getItem(storageKey) || "[]
 openedSurpriseIndexes = [...new Set(openedSurpriseIndexes.filter(surpriseIndex => Number.isInteger(surpriseIndex) && surpriseIndex >= 0 && surpriseIndex < surprises.length))];
 function available(index) { return isPreviewMode || new Date() >= new Date(calendarYear, 11, firstDayOfDecember + index); }
 
-const controls = openings.map(({ x, y, shape }, index) => {
-  const control = document.createElementNS(svgNamespace, "g");
-  const isDoor = shape === "door-shape";
-  const numberX = isDoor ? 40 : 36;
-  const numberY = isDoor ? 108 : 46;
-
-  control.setAttribute("class", isDoor ? "opening entrance" : "opening window");
-  control.setAttribute("transform", isDoor ? `translate(${x} ${y})` : `translate(${x - 3} ${y}) scale(1.08 1)`);
-  control.setAttribute("role", "button");
-  control.setAttribute("tabindex", "0");
-  control.setAttribute("aria-haspopup", "dialog");
-  control.innerHTML = `
-    <g aria-hidden="true">
-      <use class="opening-frame" href="#${shape}"/>
-      <use class="opening-interior" href="#${shape}"/>
-      <path class="sill-light" d="${isDoor ? "M52 144q9 1 17-1m-5-9 4-1" : "M45 99q9 1 17-1m-5-8 4-1"}"/>
-      <g class="opening-leaf">
-        <use class="opening-face" href="#${shape}"/>
-        ${isDoor ? `
-          <path class="door-panels" d="M15 124q23 3 50-1m-47 21h13l1-15m18 0v14h13"/>
-          <use href="#wreath" x="40" y="55"/>
-          <circle cx="64" cy="94" r="4" fill="#ffe2a0"/>
-        ` : '<use href="#window-bars"/>'}
-        <text class="day-number" x="${numberX}" y="${numberY}">${index + 1}</text>
-      </g>
-    </g>
-  `;
+controls.forEach((control, index) => {
   control.addEventListener("click", () => selectOpening(control, index));
   control.addEventListener("keydown", event => {
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     if (!event.repeat) selectOpening(control, index);
   });
-  calendar.appendChild(control);
-  return control;
 });
 
 function updateCalendar() {
@@ -108,8 +66,20 @@ async function selectOpening(control, index) {
   if (available(index) && !reducedMotion.matches) {
     isOpening = true;
     control.classList.add("opening-now");
-    const animations = control.querySelector(".opening-leaf").getAnimations();
-    await Promise.allSettled(animations.map(animation => animation.finished));
+    const leaf = control.querySelector(".opening-leaf");
+    await new Promise(resolve => {
+      // Ignora las animaciones ambientales de los elementos dentro de la hoja.
+      function finish(event) {
+        if (event && event.target !== leaf) return;
+        clearTimeout(timeout);
+        leaf.removeEventListener("animationend", finish);
+        leaf.removeEventListener("animationcancel", finish);
+        resolve();
+      }
+      const timeout = setTimeout(finish, 650);
+      leaf.addEventListener("animationend", finish);
+      leaf.addEventListener("animationcancel", finish);
+    });
     isOpening = false;
   }
   openDoor(index);
@@ -121,8 +91,11 @@ function openDoor(index) {
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
-  document.getElementById("modalText").textContent = unlocked ? surprise.text : (index === openings.length - 1 ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
-  document.querySelector("#modalOrnament use").setAttribute("href", "#" + (unlocked ? openings[index].symbol : "love-heart"));
+  document.getElementById("modalText").textContent = unlocked ? surprise.text : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
+  const ornament = document.querySelector("#modalOrnament use");
+  const symbol = "#" + (unlocked ? controls[index].dataset.symbol : "love-heart");
+  ornament.setAttribute("href", symbol);
+  ornament.setAttributeNS(xlinkNamespace, "xlink:href", symbol);
   const photo = document.getElementById("modalPhoto");
   photo.hidden = !(unlocked && surprise.photo);
   if (!photo.hidden) photo.src = surprise.photo;
@@ -155,8 +128,11 @@ for (let flakeIndex = 0; flakeIndex < 25; flakeIndex++) {
   flake.setAttribute("class","snow");
   flake.setAttribute("viewBox","0 0 40 40");
   flake.setAttribute("aria-hidden","true");
-  flake.innerHTML = '<use href="#snowflake"/>';
-  const size = 10 + Math.random() * 15;
+  const flakeDrawing = document.createElementNS(svgNamespace, "use");
+  flakeDrawing.setAttribute("href", "#snowflake");
+  flakeDrawing.setAttributeNS(xlinkNamespace, "xlink:href", "#snowflake");
+  flake.appendChild(flakeDrawing);
+  const size = 12 + Math.random() * 15;
   flake.style.width = size + "px";
   flake.style.height = size + "px";
   flake.style.left = Math.random() * 100 + "vw";

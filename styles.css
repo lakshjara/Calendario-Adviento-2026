@@ -9,7 +9,7 @@
 :root {
   color-scheme: light;
   --cream: #fcf7ef;
-  --blue: #528dad;
+  --blue: #5b97b8;
   --ink: #2b5268;
   --pink: #f4d5d0;
   --green: #45604b;
@@ -21,6 +21,7 @@
 body {
   margin: 0;
   min-height: 100svh;
+  overflow-x: hidden;
   overflow-x: clip;
   background: var(--cream);
   color: var(--ink);
@@ -60,7 +61,6 @@ h1 {
 h1 span { display: block; margin-top: .075em; }
 
 .village { display: block; width: 100%; height: auto; }
-.snowcap { fill: #f5f7f5; }
 .foreground { pointer-events: none; }
 
 .opening {
@@ -70,37 +70,13 @@ h1 span { display: block; margin-top: .075em; }
 }
 
 .opening:focus { outline: none; }
-.opening-frame { fill: #fffaf0; stroke: #fffaf0; stroke-width: 11; stroke-linejoin: round; }
 .opening:focus-visible .opening-frame { stroke: var(--ink); }
-.opening-interior {
-  fill: url(#opening-light);
-  stroke: #cb9b64;
-  stroke-width: 3;
-  stroke-linejoin: round;
-}
-.sill-light {
-  fill: none;
-  stroke: #fff4cc;
-  stroke-width: 2.5;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-.opening-face { fill: #ffda8f; stroke: #eab968; stroke-width: 2; }
 .window.locked .opening-face { fill: #f5d8a1; }
 .window:not(.locked) .opening-face { animation: window-glow 6s ease-in-out infinite alternate; }
 .window:nth-child(even) .opening-face { animation-delay: -3s; }
-.entrance .opening-face { fill: #cd4e49; stroke: #a83839; stroke-width: 2.5; }
 .entrance.locked .opening-face { fill: #bf504b; }
-.door-panels { fill: none; stroke: #a83839; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.day-number { font-variant-numeric: lining-nums; }
 
-.day-number {
-  fill: #563f25;
-  text-anchor: middle;
-  font: 700 30px Georgia, serif;
-  font-variant-numeric: lining-nums;
-  pointer-events: none;
-}
-.entrance .day-number { fill: #fff6e2; }
 .opening-leaf {
   transform-box: fill-box;
   transform-origin: left center;
@@ -171,7 +147,7 @@ dialog::backdrop { background: #263f4d66; }
   font: 27px/1 Arial, sans-serif;
   cursor: pointer;
 }
-#modalOrnament { width: 52px; height: 52px; fill: none; stroke: var(--green); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+#modalOrnament { width: 52px; height: 52px; }
 #modalDay { margin: 9px 0; color: var(--ink); font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; }
 #modalTitle { margin: 8px 0; color: var(--blue); font: 400 clamp(1.75rem, 8vw, 2.4rem)/1.05 Georgia, serif; }
 #modalText { margin: 14px 0 20px; font: 400 clamp(1.1rem, 5vw, 1.25rem)/1.45 Georgia, serif; white-space: pre-line; }
@@ -180,9 +156,9 @@ dialog::backdrop { background: #263f4d66; }
 .action:focus-visible, .close:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 /* Copos ligeros que pasan por delante de la ilustración. */
-.snow { position: fixed; top: -30px; z-index: 5; color: #77a9be; opacity: .39; pointer-events: none; animation: fall linear infinite; }
-.snow:nth-of-type(3n) { opacity: .26; }
-.snow:nth-of-type(5n) { opacity: .48; }
+.snow { position: fixed; top: -30px; z-index: 5; opacity: .46; pointer-events: none; animation: fall linear infinite; }
+.snow:nth-of-type(3n) { opacity: .30; }
+.snow:nth-of-type(5n) { opacity: .54; }
 @keyframes fall { to { transform: translate3d(24px, 110vh, 0) rotate(160deg); } }
 
 @media (prefers-reduced-motion: reduce) {
