@@ -37,12 +37,13 @@ body {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  width: min(100%, 640px);
+  width: 100%;
   min-height: 100vh;
   min-height: 100svh;
   margin: 0 auto;
   padding: max(26px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right))
     max(32px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  background: var(--cream) url("assets/fondo.png") center / cover no-repeat;
   color: var(--blue);
   text-align: center;
 }
