@@ -21,7 +21,6 @@ const surprises = [
 ];
 // para agregar fotos: photo: "fotos/recuerdo.jpg" dentro de una sorpresa
 
-const svgNamespace = "http://www.w3.org/2000/svg";
 const xlinkNamespace = "http://www.w3.org/1999/xlink";
 const controls = [...document.querySelectorAll("#calendar .opening")];
 const modal = document.getElementById("gift");
@@ -122,7 +121,46 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("focus", updateCalendar);
 updateCalendar();
 
-// Copos de nieve animados.
+const welcome = document.getElementById("welcome");
+const advent = document.getElementById("advent");
+
+function showCalendar() {
+  welcome.hidden = true;
+  advent.hidden = false;
+  advent.classList.add("screen-entering");
+  window.scrollTo(0, 0);
+  document.getElementById("adventTitle").focus({ preventScroll: true });
+  updateCalendar();
+}
+
+function openFromWelcome() {
+  if (welcome.hidden || welcome.classList.contains("gift-opening")) return;
+  if (reducedMotion.matches) {
+    showCalendar();
+    return;
+  }
+
+  function revealCalendar(event) {
+    if (event && (event.target !== welcome || event.animationName !== "screen-leave")) return;
+    clearTimeout(fallback);
+    welcome.removeEventListener("animationend", revealCalendar);
+    welcome.removeEventListener("animationcancel", revealCalendar);
+    showCalendar();
+  }
+
+  // Completa la transición si el navegador omite el evento al cambiar de pestaña.
+  const fallback = setTimeout(revealCalendar, 900);
+  welcome.addEventListener("animationend", revealCalendar);
+  welcome.addEventListener("animationcancel", revealCalendar);
+  welcome.classList.add("gift-opening");
+}
+
+document.getElementById("openGift").addEventListener("click", openFromWelcome);
+document.getElementById("openCalendar").addEventListener("click", openFromWelcome);
+
+// Copos de nieve animados de la vista del calendario.
+const snowLayer = document.querySelector(".calendar-snow");
+const svgNamespace = "http://www.w3.org/2000/svg";
 for (let flakeIndex = 0; flakeIndex < 25; flakeIndex++) {
   const flake = document.createElementNS(svgNamespace, "svg");
   flake.setAttribute("class","snow");
@@ -132,11 +170,11 @@ for (let flakeIndex = 0; flakeIndex < 25; flakeIndex++) {
   flakeDrawing.setAttribute("href", "#snowflake");
   flakeDrawing.setAttributeNS(xlinkNamespace, "xlink:href", "#snowflake");
   flake.appendChild(flakeDrawing);
-  const size = 12 + Math.random() * 15;
+  const size = 14 + Math.random() * 16;
   flake.style.width = size + "px";
   flake.style.height = size + "px";
   flake.style.left = Math.random() * 100 + "vw";
   flake.style.animationDuration = 8 + Math.random() * 11 + "s";
   flake.style.animationDelay = -Math.random() * 18 + "s";
-  document.body.appendChild(flake);
+  snowLayer.appendChild(flake);
 }

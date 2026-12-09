@@ -30,6 +30,81 @@ body {
 
 .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
+[hidden] { display: none !important; }
+
+.welcome {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: min(100%, 640px);
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: max(26px, env(safe-area-inset-top)) max(22px, env(safe-area-inset-right))
+    max(32px, env(safe-area-inset-bottom)) max(22px, env(safe-area-inset-left));
+  color: var(--blue);
+  text-align: center;
+}
+
+.welcome h1 {
+  font-size: clamp(2rem, 9vw, 3.65rem);
+  line-height: .93;
+}
+
+.gift-button {
+  display: block;
+  width: min(100%, 320px);
+  margin: 13px auto 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  cursor: pointer;
+}
+
+.gift-button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.welcome-gift { display: block; width: 100%; height: auto; }
+.gift-lid { transform-box: fill-box; transform-origin: 60% 75%; }
+.gift-bow { transform-box: fill-box; transform-origin: 52% 65%; }
+
+.welcome-message {
+  margin: 7px 0 18px;
+  color: var(--blue);
+  font: 500 clamp(1.18rem, 5.25vw, 1.7rem)/1.22 var(--script);
+}
+
+.welcome .welcome-action {
+  padding-inline: 22px;
+  font: 750 .75rem/1.25 system-ui, Arial, sans-serif;
+  letter-spacing: .07em;
+}
+
+.frame h1:focus { outline: none; }
+
+.screen-entering { animation: screen-enter .36s ease-out both; }
+.gift-opening { animation: screen-leave .23s ease-in .52s both; }
+.gift-opening .gift-bow { animation: bow-sway .48s ease-in-out both; }
+.gift-opening .gift-lid { animation: lid-lift .51s cubic-bezier(.24, .66, .3, 1) .13s both; }
+
+@keyframes bow-sway {
+  25% { transform: rotate(5deg) scaleY(.95); }
+  65% { transform: rotate(-4deg); }
+  to { transform: rotate(0deg); }
+}
+@keyframes lid-lift {
+  to { transform: translate(8px, -38px) rotate(-7deg); }
+}
+@keyframes screen-leave { to { opacity: 0; } }
+@keyframes screen-enter {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .frame {
   width: min(100%, 640px);
   margin: 0 auto;
@@ -102,7 +177,6 @@ h1 span { display: block; margin-top: .075em; }
 @keyframes twinkle { from { opacity: .38; } to { opacity: 1; } }
 
 footer { padding: 4% 9% 0; color: var(--blue); }
-.dedication-divider { display: block; width: 87px; height: auto; margin: 0 auto 8px; fill: none; stroke: #81a18c; stroke-width: 1; stroke-linecap: round; }
 .intro {
   max-width: 24em;
   margin: 0 auto;
@@ -155,14 +229,17 @@ dialog::backdrop { background: #263f4d66; }
 .action { min-height: 44px; padding: 9px 18px; border: 0; border-radius: 24px; background: var(--ink); color: var(--cream); cursor: pointer; }
 .action:focus-visible, .close:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
-/* Copos ligeros que pasan por delante de la ilustración. */
-.snow { position: fixed; top: -30px; z-index: 5; opacity: .46; pointer-events: none; animation: fall linear infinite; }
-.snow:nth-of-type(3n) { opacity: .30; }
-.snow:nth-of-type(5n) { opacity: .54; }
+/* Los copos solo están activos mientras se muestra el pueblo. */
+#advent[hidden] ~ .calendar-snow { display: none; }
+.calendar-snow { position: fixed; inset: 0; z-index: 5; overflow: hidden; pointer-events: none; }
+.snow { position: absolute; top: -34px; opacity: .56; animation: fall linear infinite; }
+.snow:nth-of-type(3n) { opacity: .38; }
+.snow:nth-of-type(5n) { opacity: .64; }
 @keyframes fall { to { transform: translate3d(24px, 110vh, 0) rotate(160deg); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .snow { display: none; }
+  .screen-entering { animation: none; }
+  .calendar-snow { display: none; }
   .fill { transition: none; }
   .window:not(.locked) .opening-face, .twinkle, .lantern-halo { animation: none; }
 }

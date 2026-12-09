@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf7ef">
 <title>Calendario de Adviento para mami</title>
-<link rel="stylesheet" href="styles.css?v=20261208.1">
+<link rel="stylesheet" href="styles.css?v=20261208.7">
 </head>
 <body>
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -26,10 +26,55 @@
     <path id="hope-candle" d="M16 43h16M19 43V24h10v19m-5-19v-6m0 0c-7-2-5-8 1-15-1 5 6 10-1 15Z M12 10l3 3m21-3-3 3"/>
   </defs>
 </svg>
-<main class="frame">
+<main class="welcome" id="welcome" aria-labelledby="welcomeTitle">
+  <h1 id="welcomeTitle" tabindex="-1">UNA NAVIDAD <span>ESPECIAL</span></h1>
+  <button class="gift-button" id="openGift" type="button" aria-label="Abrir el regalo" aria-controls="advent">
+    <svg class="welcome-gift" viewBox="0 0 340 270" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path fill="#d5e8ed" d="M30 237q21-7 51-5 31-5 61-1 33-6 66-2 29-1 54 3 30-4 47 3 12 6-2 11-18 5-43 2-27 6-56 1-27 5-60 1-29 4-57 0-32 3-56-3-17-4-5-10Z"/>
+      <!-- Caja de papel azul, con pequeñas estrellas pintadas. -->
+      <path fill="#97bed2" d="M77 137q36-7 87-4 52-3 99 1l-4 89q0 11-13 15-34 5-79 2-46 4-77-2-10-2-11-12Z"/>
+      <path fill="none" stroke="#6ea6c1" stroke-width="2" stroke-linecap="round" d="M88 161l2 60q0 7 7 9m151-67-2 25m-8 41-16 2m-111 0 19 1"/>
+      <path fill="#609dbc" d="M77 136q24-8 49-5 31-4 64-1 40-3 73 4-8 18-20 21-34 6-69 2-42 4-83-3-9-3-14-18Z"/>
+      <path fill="#44738d" d="M88 137q36-5 78-4 48-3 84 2l-8 11q-40 4-74 1-45 4-72-2Z"/>
+      <path fill="#fff2d8" d="M108 137q5-10 16-12 13-2 22 2 12-5 27-2 14-6 26-2 9-4 20 0 8 4 12 13-14 3-27 1-14 3-26 0-14 4-29 0-12 3-24 0-9 2-17 0Z"/>
+      <g fill="#fff6e7">
+        <path d="M116 169q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Zm21 29q1 5 6 6-5 1-6 7-1-6-6-7 5-1 6-6Zm-30 11q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7Zm124-43q1 6 6 7-5 1-6 8-1-7-6-8 5-1 6-7Zm-23 23q1 5 6 6-5 1-6 7-1-6-6-7 5-1 6-6Zm22 23q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7Z"/>
+        <circle cx="103" cy="194" r="2.4"/><circle cx="133" cy="185" r="2.5"/><circle cx="125" cy="222" r="2.3"/><circle cx="241" cy="190" r="2.6"/><circle cx="214" cy="223" r="2.3"/><circle cx="198" cy="166" r="2.2"/>
+      </g>
+      <path fill="#cd4e49" d="M151 149q19 3 38 0-2 47-1 90-17 4-36 1 2-43-1-91Z"/>
+      <path fill="none" stroke="#e76760" stroke-width="2.5" stroke-linecap="round" d="M159 162q2 27 1 64m20-57-1 25"/>
+      <!-- La tapa lleva el moño y la etiqueta al levantarse. -->
+      <g class="gift-lid">
+        <path fill="#a8cadb" d="M71 118q2-7 11-8 37-3 86-2 52-3 90 1 10 1 11 8l-1 26q0 7-9 8-37 4-87 2-51 3-92-2-9-2-9-8Z"/>
+        <path fill="none" stroke="#83b2c9" stroke-width="2" stroke-linecap="round" d="M80 144q25 4 59 4m62-1q36 1 58-3"/>
+        <path fill="#f5f7f5" d="M75 112q7-5 17-2 10 1 16-2 11-4 21-1 8 2 15 1l-3 7q-7 3-16 0-6-2-14 2-8 3-16 0-7-2-12 1-11 3-8-6Zm110-4q12-1 22 0 11 1 19-2 10-4 20 0 10 3 15 2 7-2 9 3 0 6-8 7-9 0-15-3-8-3-16 0-9 4-18 0-10-3-18 0-8 1-10-7Z"/>
+        <path fill="#cd4e49" d="M151 108q17 1 35-2l3 47q-17 2-38 0Z"/>
+        <path fill="none" stroke="#f3a093" stroke-width="2.3" stroke-linecap="round" d="M160 124v18m19-20 1 11"/>
+        <g class="gift-bow">
+          <path fill="#cd4e49" d="M165 107q-21 6-44-3-24-8-34-26-8-13 1-22 10-10 27-3 26 9 52 48Zm7-4q17-32 39-42 17-9 29-2 11 6 4 19-10 22-40 29-17 4-32 1Z"/>
+          <path fill="#a83839" d="M163 103q-22-2-39-11-16-8-24-25 13-1 29 12 18 10 34 24Zm14 1q17-15 36-21 13-5 21-13-2 12-18 21-16 11-39 13Z"/>
+          <path fill="#cd4e49" d="M168 104q-10 20-25 31-12 9-25 17l2-11-12 2q18-13 28-26 12-14 27-20Zm7-3q19 3 30 14 12 12 25 15l-10 5 2 11q-20-6-32-19-12-12-20-17Z"/>
+          <path fill="none" stroke="#f3a093" stroke-width="2.5" stroke-linecap="round" d="M94 58q12-6 30 6m89 1q15-7 24-2m-117 73q21-12 29-25m38 1q13 5 24 17"/>
+          <path fill="#e76760" d="M155 99q6-7 21-6 10 1 11 10-1 9-14 11-12 0-17-5-5-4-1-10Z"/>
+          <path fill="none" stroke="#f3a093" stroke-width="2.3" stroke-linecap="round" d="M161 100q8-4 15-2"/>
+        </g>
+        <path fill="none" stroke="#bc784f" stroke-width="1.7" stroke-linecap="round" d="M182 110q22 12 22 46"/>
+        <path fill="#fff4df" stroke="#dc9e72" stroke-width="1.5" stroke-linejoin="round" d="m202 151 13 1 14 21q3 5-2 8l-14 8q-4 2-7-2l-14-21Z"/>
+        <circle cx="202" cy="158" r="2.1" fill="#bc784f"/>
+        <path fill="#cd4e49" d="M214 178q-8-1-10-6-1-4 3-5 3 0 4 3 1-4 4-4 5 0 4 4-1 4-5 8Z"/>
+      </g>
+      <path fill="#718b45" d="M74 235q-16 2-23-10 5 2 7-2-2-3-2-9 6 6 10 2 1 11 8 19Zm184 1q7-13 20-16-2 5 1 7-6 9-21 9Zm0 0q-12-6-11-15 3 3 7 2l4-5q4 9 0 18Z"/>
+      <g fill="#e76760"><circle cx="70" cy="233" r="3.1"/><circle cx="75" cy="231" r="2.6"/><circle cx="256" cy="233" r="3"/><circle cx="262" cy="232" r="2.7"/></g>
+      <path fill="#f5f7f5" d="M52 237q8-4 16-2 11-4 19 0 8 5-6 7-10 3-26 0-8-1-3-5Zm194 1q8-5 18-3 8-4 15-1 8 4-1 7-14 3-30 2-8 0-2-5Z"/>
+    </svg>
+  </button>
+  <p class="welcome-message">Mami, tengo algo especial para ti.<br>Doce días, doce sorpresas y todo mi amor.</p>
+  <button class="action welcome-action" id="openCalendar" type="button" aria-controls="advent">ABRIR MI CALENDARIO</button>
+</main>
+<main class="frame" id="advent" aria-labelledby="adventTitle" hidden>
   <header class="cover" style="color: #5b97b8">
     <p class="recipient">Para: Parvati</p>
-    <h1 style="color: #5b97b8">CALENDARIO <span>DE ADVIENTO</span></h1>
+    <h1 id="adventTitle" tabindex="-1" style="color: #5b97b8">CALENDARIO <span>DE ADVIENTO</span></h1>
   </header>
   <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="village" width="600" height="650" viewBox="0 0 600 650" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="Pueblo navideño con las 12 sorpresas">
     <defs>
@@ -282,15 +327,13 @@
     </g>
   </svg>
   <footer>
-    <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="dedication-divider" viewBox="0 0 124 18" aria-hidden="true">
-      <path d="M3 11c16 3 28-10 42-6 5 1 8 4 9 6m67 0c-16 3-28-10-42-6-5 1-8 4-9 6m-8-7q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5Z"/>
-    </svg>
     <p class="intro">Mami, quise prepararte algo especial para esta Navidad. Ojalá cada regalito te saque una sonrisa y te recuerde cuánto te amo.</p>
     <p class="signature">CON TODO MI AMOR, LAKSHMI</p>
   </footer>
   <p class="hint">Una sorpresa cada día, del 13 al 24 de diciembre.</p>
   <div class="progress"><span id="progressText">0 de 12 abiertas</span><div class="track" aria-hidden="true"><div class="fill" id="progressFill"></div></div></div>
 </main>
+<div class="calendar-snow" aria-hidden="true"></div>
 <dialog id="gift" aria-labelledby="modalTitle">
   <button class="close" aria-label="Cerrar" id="close">×</button>
   <svg xmlns:xlink="http://www.w3.org/1999/xlink" id="modalOrnament" fill="none" stroke="#45604b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 48 48" aria-hidden="true"><use href="#love-heart" xlink:href="#love-heart"/></svg>
@@ -299,6 +342,6 @@
   <p id="modalText"></p>
   <button class="action" id="done">Volver al calendario</button>
 </dialog>
-<script src="script.js?v=20261208.1"></script>
+<script src="script.js?v=20261208.7"></script>
 </body>
 </html>
