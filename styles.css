@@ -9,10 +9,10 @@
 :root {
   color-scheme: light;
   --cream: #fcf7ef;
-  --red: #a50f0c;
-  --deep-red: #75180f;
-  --ochre: #b98557;
-  --green: #3e513c;
+  --blue: #528dad;
+  --ink: #2b5268;
+  --pink: #f4d5d0;
+  --green: #45604b;
   --script: "Dancing Script", "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive;
 }
 
@@ -23,7 +23,7 @@ body {
   min-height: 100svh;
   overflow-x: clip;
   background: var(--cream);
-  color: var(--deep-red);
+  color: var(--ink);
   font-family: Arial, sans-serif;
 }
 
@@ -37,100 +37,96 @@ body {
   text-align: center;
 }
 
-/* Encabezado y dibujos de la portada. */
-.cover { position: relative; aspect-ratio: 1080 / 462; color: var(--red); }
-.cover svg { position: absolute; height: auto; pointer-events: none; }
-.gingerbread { top: 6%; left: 5.4%; width: 17.8%; }
-.candy-cane { top: 15%; right: 6%; width: 11%; }
+/* Portada y pueblo ilustrado. */
+.cover { padding: 7cqw 12px 4.5cqw; color: var(--blue); }
 
 .recipient {
-  position: absolute;
-  top: 24%;
-  inset-inline: 23% 17%;
-  margin: 0;
-  font: 500 clamp(25px, 8.9cqw, 56px)/1.16 var(--script);
-  white-space: nowrap;
+  margin: 0 0 .26em;
+  font: 600 clamp(32px, 9.1cqw, 60px)/1.1 var(--script);
+}
+
+h1, .signature {
+  font-family: system-ui, Arial, sans-serif;
+  font-weight: 800;
 }
 
 h1 {
-  position: absolute;
-  top: 54%;
-  width: 100%;
   margin: 0;
-  color: var(--red);
-  font: 750 8.95cqw/.91 system-ui, Arial, sans-serif;
-  letter-spacing: -.034em;
+  font-size: 9.25cqw;
+  line-height: .87;
+  letter-spacing: -.045em;
 }
 
-h1 span { display: block; margin-top: .045em; }
+h1 span { display: block; margin-top: .075em; }
 
-/* Las cajas mantienen la posición y las proporciones de la ilustración. */
-.tree { position: relative; isolation: isolate; aspect-ratio: 1080 / 1215; }
-.tree-star { position: absolute; top: 1.2%; left: 43.4%; width: 17.4%; height: auto; }
-.star-sparks { position: absolute; top: .8%; left: 38.1%; width: 28%; color: #ba833c; fill: currentColor; opacity: .48; pointer-events: none; }
-.tree-star path { animation: star-glow 6s ease-in-out infinite; }
-.star-sparks path { animation: spark-glow 6s ease-in-out infinite; }
-.calendar { position: absolute; inset: 0; }
+.village { display: block; width: 100%; height: auto; }
+.snowcap { fill: #f5f7f5; }
+.foreground { pointer-events: none; }
 
-.door {
-  position: absolute;
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
+.opening {
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
-.gift-art {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  transform-origin: center;
-  transition: transform .18s ease;
+.opening:focus { outline: none; }
+.opening-frame { fill: #fffaf0; stroke: #fffaf0; stroke-width: 11; stroke-linejoin: round; }
+.opening:focus-visible .opening-frame { stroke: var(--ink); }
+.opening-interior {
+  fill: url(#opening-light);
+  stroke: #cb9b64;
+  stroke-width: 3;
+  stroke-linejoin: round;
 }
-
-.number {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  font: 700 clamp(12px, 4.4cqw, 28px)/1 Georgia, serif;
+.sill-light {
+  fill: none;
+  stroke: #fff4cc;
+  stroke-width: 2.5;
+  stroke-linecap: round;
   pointer-events: none;
 }
+.opening-face { fill: #ffda8f; stroke: #eab968; stroke-width: 2; }
+.window.locked .opening-face { fill: #f5d8a1; }
+.window:not(.locked) .opening-face { animation: window-glow 6s ease-in-out infinite alternate; }
+.window:nth-child(even) .opening-face { animation-delay: -3s; }
+.entrance .opening-face { fill: #cd4e49; stroke: #a83839; stroke-width: 2.5; }
+.entrance.locked .opening-face { fill: #bf504b; }
+.door-panels { fill: none; stroke: #a83839; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
 
-.door:active:not(.unwrapping) .gift-art { transform: scale(.96); }
-.door:focus-visible { z-index: 3; outline: 2px dashed var(--red); outline-offset: 2px; }
-.door.unwrapping { z-index: 4; }
-.door:last-child::before { content: ""; position: absolute; inset: -3px 0; }
-.gift-bow, .gift-ribbon { transform-box: fill-box; transform-origin: center; }
-.bow-thread { stroke: #fff1d8; stroke-width: .9; opacity: .48; }
-.unwrapping .gift-bow { animation: untie .34s ease-in-out both; }
-.unwrapping .gift-ribbon { animation: loosen .32s ease-in-out both; }
-
-@keyframes untie {
-  45% { transform: translateY(-10%) rotate(-9deg) scale(1.1, .76); }
-  to { transform: translateY(-32%) rotate(10deg) scale(.84, .47); opacity: 0; }
+.day-number {
+  fill: #563f25;
+  text-anchor: middle;
+  font: 700 30px Georgia, serif;
+  font-variant-numeric: lining-nums;
+  pointer-events: none;
 }
-
-@keyframes loosen {
-  40% { transform: scale(1.04, 1.02); }
-  to { transform: scale(1.12, .83); opacity: .18; }
+.entrance .day-number { fill: #fff6e2; }
+.opening-leaf {
+  transform-box: fill-box;
+  transform-origin: left center;
+  transform: rotate(0deg) skewY(0deg) scaleX(1);
 }
+.opened .opening-leaf { transform: rotate(-.6deg) skewY(-2deg) scaleX(.78); }
+.window.opening-now .opening-leaf { animation: open-window .46s cubic-bezier(.35, 0, .28, 1) both; }
+.entrance.opening-now .opening-leaf { animation: open-door .54s cubic-bezier(.35, 0, .28, 1) both; }
 
-@keyframes star-glow {
-  0%, 100% { fill: #fac940; }
-  46%, 56% { fill: #ffda67; }
+@keyframes open-window {
+  85%, 100% { transform: rotate(-1.6deg) skewY(-7deg) scaleX(.44); }
 }
-
-@keyframes spark-glow {
-  0%, 100% { opacity: .55; }
-  46%, 56% { opacity: 1; }
+@keyframes open-door {
+  85%, 100% { transform: rotate(-2deg) skewY(-8deg) scaleX(.4); }
 }
+@keyframes window-glow { to { fill: #ffe3a5; } }
 
-footer { padding: 2.25% 9% 0; color: var(--red); }
-.dedication-divider { display: block; width: 87px; height: auto; margin: 0 auto 8px; fill: none; stroke: #ba833c; stroke-width: 1; stroke-linecap: round; }
+.twinkle { animation: twinkle 3.8s ease-in-out infinite alternate; }
+.twinkle:nth-child(2) { animation-delay: -1.7s; }
+.twinkle:nth-child(3) { animation-delay: -2.8s; }
+.twinkle:nth-child(4) { animation-delay: -.9s; }
+.lantern-halo { animation: twinkle 5s ease-in-out infinite alternate; }
+@keyframes twinkle { from { opacity: .38; } to { opacity: 1; } }
+
+footer { padding: 4% 9% 0; color: var(--blue); }
+.dedication-divider { display: block; width: 87px; height: auto; margin: 0 auto 8px; fill: none; stroke: #81a18c; stroke-width: 1; stroke-linecap: round; }
 .intro {
   max-width: 24em;
   margin: 0 auto;
@@ -138,15 +134,16 @@ footer { padding: 2.25% 9% 0; color: var(--red); }
 }
 .signature {
   margin: 3.6cqw 0 0;
-  font: 800 clamp(10px, 2.2cqw, 15px)/1.15 "Arial Narrow", Arial, sans-serif;
-  letter-spacing: -.03em;
+  font-size: clamp(11px, 2.6cqw, 16px);
+  line-height: 1.2;
+  letter-spacing: -.02em;
   text-transform: uppercase;
 }
 
 .hint { margin: 3.5cqw 0 5px; font-size: .66rem; }
 .progress { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: .64rem; }
-.track { width: 54px; height: 3px; overflow: hidden; border-radius: 3px; background: #e8d6bd; }
-.fill { width: 0; height: 100%; background: var(--ochre); transition: width .3s; }
+.track { width: 54px; height: 3px; overflow: hidden; border-radius: 3px; background: var(--pink); }
+.fill { width: 0; height: 100%; background: var(--blue); transition: width .3s; }
 
 /* Tarjetas de las sorpresas. */
 dialog {
@@ -154,14 +151,14 @@ dialog {
   max-height: 88svh;
   overflow: auto;
   padding: 28px clamp(18px, 6vw, 34px) 25px;
-  border: 1px solid var(--ochre);
-  border-radius: 12px;
+  border: 2px solid var(--pink);
+  border-radius: 20px;
   background: var(--cream);
   color: var(--green);
   text-align: center;
 }
 
-dialog::backdrop { background: #38291d55; }
+dialog::backdrop { background: #263f4d66; }
 .close {
   position: absolute;
   top: 5px;
@@ -170,27 +167,26 @@ dialog::backdrop { background: #38291d55; }
   height: 44px;
   border: 0;
   background: none;
-  color: var(--red);
+  color: var(--blue);
   font: 27px/1 Arial, sans-serif;
   cursor: pointer;
 }
-#modalOrnament { width: 52px; height: 52px; fill: none; stroke: var(--red); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
-#modalDay { margin: 9px 0; color: var(--deep-red); font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; }
-#modalTitle { margin: 8px 0; color: var(--red); font: 400 clamp(1.75rem, 8vw, 2.4rem)/1.05 Georgia, serif; }
+#modalOrnament { width: 52px; height: 52px; fill: none; stroke: var(--green); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+#modalDay { margin: 9px 0; color: var(--ink); font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; }
+#modalTitle { margin: 8px 0; color: var(--blue); font: 400 clamp(1.75rem, 8vw, 2.4rem)/1.05 Georgia, serif; }
 #modalText { margin: 14px 0 20px; font: 400 clamp(1.1rem, 5vw, 1.25rem)/1.45 Georgia, serif; white-space: pre-line; }
 #modalPhoto { width: 100%; max-height: 250px; object-fit: contain; margin: 10px auto; border-radius: 4px; }
-.action { min-height: 44px; padding: 9px 18px; border: 0; border-radius: 24px; background: var(--red); color: var(--cream); cursor: pointer; }
-.action:focus-visible, .close:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
+.action { min-height: 44px; padding: 9px 18px; border: 0; border-radius: 24px; background: var(--ink); color: var(--cream); cursor: pointer; }
+.action:focus-visible, .close:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 /* Copos ligeros que pasan por delante de la ilustración. */
-.snow { position: fixed; top: -28px; z-index: 5; color: #c6a982; opacity: .32; pointer-events: none; animation: fall linear infinite; }
-.snow:nth-of-type(3n) { opacity: .19; }
-.snow:nth-of-type(5n) { opacity: .42; }
+.snow { position: fixed; top: -30px; z-index: 5; color: #77a9be; opacity: .39; pointer-events: none; animation: fall linear infinite; }
+.snow:nth-of-type(3n) { opacity: .26; }
+.snow:nth-of-type(5n) { opacity: .48; }
 @keyframes fall { to { transform: translate3d(24px, 110vh, 0) rotate(160deg); } }
 
 @media (prefers-reduced-motion: reduce) {
   .snow { display: none; }
-  .gift-art, .fill { transition: none; }
-  .tree-star path, .star-sparks path { animation: none; }
-  .unwrapping .gift-bow, .unwrapping .gift-ribbon { animation: none; }
+  .fill { transition: none; }
+  .window:not(.locked) .opening-face, .twinkle, .lantern-halo { animation: none; }
 }
