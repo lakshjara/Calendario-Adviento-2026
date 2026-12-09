@@ -1,0 +1,64 @@
+/* Colores, fondo y marco */
+:root{--wine:#780d1b;--deep:#590914;--cream:#efd1bf;--gold:#ce863a;--line:#e2af69;--light:#f9e0cf}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#921b29 0%,var(--wine) 50%,#600a16 100%);color:var(--cream);font-family:"Baskerville","Times New Roman",serif;min-height:100svh}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.15;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.defs{position:absolute;width:0;height:0;overflow:hidden}
+.frame{position:relative;max-width:520px;margin:auto;padding:34px 22px 25px;min-height:100svh}
+.frame::before{content:"";position:absolute;inset:16px 12px;border:1px solid #d59a4b75;pointer-events:none}
+.corner{position:absolute;width:76px;height:84px;color:var(--line);pointer-events:none}
+.top-left{top:7px;left:5px;transform:rotate(-13deg)}
+.top-right{top:7px;right:5px;transform:scaleX(-1) rotate(-13deg)}
+.bottom-left{bottom:7px;left:5px;transform:scaleY(-1) rotate(-13deg)}
+.bottom-right{bottom:7px;right:5px;transform:rotate(167deg)}
+
+/* Encabezado y dedicatoria */
+header{position:relative;text-align:center;padding:13px 8px 18px}
+.eyebrow{font:10px Arial,sans-serif;text-transform:uppercase;letter-spacing:.3em;color:#e4aa61;margin:4px 0 13px}
+h1{font-weight:400;font-size:clamp(37px,10vw,54px);line-height:.95;margin:0 0 13px;letter-spacing:-.045em}
+h1 em{display:block;font-weight:400;font-size:.79em;letter-spacing:-.04em;margin-top:3px}
+.divider{width:116px;margin:11px auto 13px;display:block;color:var(--line)}
+.intro{font-size:clamp(16px,4.5vw,19px);line-height:1.42;margin:0 auto;max-width:350px;color:var(--light)}
+.signature{font-style:italic;color:var(--line);font-size:17px;margin:9px 0 0}
+
+/* Ventanitas y progreso */
+.calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 7px;padding:1px 1px}
+.door{position:relative;aspect-ratio:1/1.04;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center;color:var(--wine);font-family:inherit;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .2s}
+.door:focus-visible{outline:2px dashed var(--cream);outline-offset:1px;border-radius:12px}
+.door:active{transform:scale(.94)}
+.door:nth-child(3n+2){transform:translateY(6px)}
+.door:nth-child(3n+2):active{transform:translateY(6px) scale(.94)}
+.shape{width:100%;height:100%;position:absolute;inset:0;overflow:visible;filter:drop-shadow(0px 3px 2px #43020d45)}
+.door.amber{color:#fff0d9}
+.door .number{position:relative;font-size:clamp(32px,9vw,48px);line-height:1;font-weight:400;letter-spacing:-.04em;text-shadow:0 1px 0 #ffffff10;z-index:1}
+.door .day-state{position:absolute;font:9px Arial,sans-serif;text-transform:uppercase;letter-spacing:.05em;bottom:19%;z-index:1}
+.door.opened .number{opacity:.65}
+.door.available:not(.opened) .shape{filter:drop-shadow(0 0 5px #ffe39ab0)}
+.door.available:not(.opened) .day-state{font-weight:bold}
+.door:last-child .number{transform:translateY(-4px)}
+.door:last-child .day-state{bottom:26%}
+.hint{font:12px/1.5 Arial,sans-serif;text-align:center;letter-spacing:.015em;color:#e7b980;margin:17px 0 5px}
+.progress{display:flex;align-items:center;justify-content:center;gap:8px;font:11px Arial,sans-serif;color:#f4d8c4;margin:11px auto 16px}
+.track{width:80px;height:3px;background:#dda56d40;border-radius:20px;overflow:hidden}
+.fill{width:0;height:100%;background:var(--line);transition:width .35s}
+footer{text-align:center;color:#ecc39a;font-style:italic;font-size:15px;margin:5px auto 11px}
+
+/* Ventana de la sorpresa */
+dialog{width:min(88vw,390px);max-height:85svh;overflow:auto;background:var(--deep);color:var(--cream);border:1px solid var(--line);padding:32px 24px 25px;border-radius:22px 22px 10px 10px;text-align:center;box-shadow:0 18px 70px #28000899}
+dialog::backdrop{background:#210007ac;backdrop-filter:blur(5px)}
+.close{position:absolute;right:10px;top:6px;font:32px/1 Arial,sans-serif;border:0;background:none;color:var(--cream);cursor:pointer;padding:5px}
+#modalOrnament{width:54px;height:53px;color:var(--line);margin:3px auto 8px}
+#modalDay{color:var(--line);font:11px Arial,sans-serif;letter-spacing:.16em;text-transform:uppercase}
+#modalTitle{font-size:35px;line-height:1.05;font-weight:400;margin:13px 0}
+#modalText{font-size:20px;line-height:1.5;white-space:pre-line;margin:14px 0 20px}
+#modalPhoto{width:100%;max-height:250px;object-fit:contain;margin:10px auto;border-radius:7px}
+.action{padding:12px 22px;min-height:44px;background:var(--cream);color:var(--wine);border:0;font:13px Arial,sans-serif;border-radius:30px;cursor:pointer}
+
+/* Animación de los copos */
+.snow{position:fixed;top:-28px;color:#fbe7da;pointer-events:none;z-index:10;animation:fall linear infinite;opacity:.66}
+@keyframes fall{to{transform:translate3d(24px,110vh,0) rotate(160deg)}}
+
+/* Ajustes de pantalla y de movimiento */
+@media(min-width:600px){.frame{padding-top:42px}.calendar{gap:8px 13px}}
+@media(max-width:355px){.frame{padding-inline:17px}.door .number{font-size:33px}.calendar{gap:3px}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}.door,.fill{transition:none}}
