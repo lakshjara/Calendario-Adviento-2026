@@ -35,8 +35,8 @@ music.volume = 0.3;
 const musicToggle = document.getElementById("musicToggle");
 
 function updateMusicButton() {
-  musicToggle.classList.toggle("music-paused", music.paused);
-  musicToggle.setAttribute("aria-label", music.paused ? "Reproducir música" : "Pausar música");
+  musicToggle.setAttribute("aria-checked", String(!music.paused));
+  document.getElementById("musicStatus").textContent = music.paused ? "Música desactivada" : "Música activada";
 }
 
 function playMusic() {

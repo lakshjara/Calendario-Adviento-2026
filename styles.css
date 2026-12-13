@@ -112,7 +112,7 @@ body {
 .cover { padding: 7cqw 12px 4.5cqw; color: var(--blue); }
 
 .recipient {
-  margin: 0 0 .26em;
+  margin: .34em 0 0;
   font: 600 clamp(32px, 9.1cqw, 60px)/1.1 var(--script);
 }
 
@@ -241,21 +241,45 @@ dialog::backdrop { background: #263f4d66; }
 }
 
 #musicToggle {
-  position: fixed;
+  position: relative;
   z-index: 6;
-  top: calc(6px + env(safe-area-inset-top, 0px));
-  right: calc(6px + env(safe-area-inset-right, 0px));
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 24px auto 8px;
+  min-height: 48px;
+  padding: 8px 14px;
   border: 1px solid #a8cadb;
-  border-radius: 50%;
+  border-radius: 28px;
   background: var(--cream);
   color: var(--ink);
+  font: 600 .9rem/1.2 system-ui, Arial, sans-serif;
   cursor: pointer;
   touch-action: manipulation;
 }
 
-#musicToggle:not(.music-paused) .music-slash { display: none; }
+#musicStatus { min-width: 10em; }
+
+.music-track {
+  flex: none;
+  width: 44px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--pink);
+}
+
+.music-track::before {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+#musicToggle[aria-checked="true"] .music-track { background: var(--blue); }
+#musicToggle[aria-checked="true"] .music-track::before {
+  background: var(--cream);
+  transform: translateX(18px);
+}
