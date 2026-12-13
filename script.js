@@ -1,8 +1,38 @@
 // Año y primer día del calendario.
 const calendarYear = 2026;
 const firstDayOfDecember = 13;
-// agrega ?preview=1 al final de la dirección para probar las 12 sorpresas
-const isPreviewMode = new URLSearchParams(location.search).get("preview") === "1";
+// Solo archivos locales, localhost y direcciones de la red privada de desarrollo.
+function isLocalDevelopment() {
+  const host = location.hostname;
+  if (location.protocol === "file:") return true;
+  if (host === "localhost" || host === "[::1]" || host.endsWith(".local")) return true;
+  if (/^\[(?:f[cd][0-9a-f]{2}|fe[89ab][0-9a-f]):/.test(host)) return true;
+  if (!/^\d+\.\d+\.\d+\.\d+$/.test(host)) return false;
+  const [first, second] = host.split(".").map(Number);
+  return first === 127 || first === 10 || (first === 192 && second === 168) ||
+    (first === 172 && second >= 16 && second <= 31);
+}
+
+const isPreviewMode = isLocalDevelopment() && new URLSearchParams(location.search).get("preview") === "1";
+
+// Compara la fecha civil de Ciudad de México, independientemente de la zona del dispositivo.
+const mexicoClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Mexico_City", year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
+function mexicoTime() {
+  const parts = {};
+  for (const { type, value } of mexicoClock.formatToParts(new Date())) {
+    if (type !== "literal") parts[type] = Number(value);
+  }
+  return parts;
+}
+
+function available(index) {
+  if (isPreviewMode) return true;
+  const { year, month, day } = mexicoTime();
+  return year > calendarYear || (year === calendarYear && month === 12 && day >= firstDayOfDecember + index);
+}
 
 // Mensajes de las 12 sorpresas.
 const surprises = [
@@ -113,7 +143,6 @@ const storageKey = "adviento-" + calendarYear + (isPreviewMode ? "-prueba" : "")
 let openedSurpriseIndexes = [];
 try { openedSurpriseIndexes = JSON.parse(localStorage.getItem(storageKey) || "[]"); if (!Array.isArray(openedSurpriseIndexes)) openedSurpriseIndexes = []; } catch {}
 openedSurpriseIndexes = [...new Set(openedSurpriseIndexes.filter(surpriseIndex => Number.isInteger(surpriseIndex) && surpriseIndex >= 0 && surpriseIndex < surprises.length))];
-function available(index) { return isPreviewMode || new Date() >= new Date(calendarYear, 11, firstDayOfDecember + index); }
 
 controls.forEach((control, index) => {
   control.addEventListener("click", () => selectOpening(control, index));
@@ -124,7 +153,15 @@ controls.forEach((control, index) => {
   });
 });
 
+let midnightTimer;
 function updateCalendar() {
+  // Actualiza las ventanitas incluso si la página sigue abierta al cambiar de día.
+  if (!isPreviewMode) {
+    clearTimeout(midnightTimer);
+    const { hour, minute, second } = mexicoTime();
+    const remaining = 86400 - (hour * 3600 + minute * 60 + second);
+    midnightTimer = setTimeout(updateCalendar, remaining * 1000);
+  }
   controls.forEach((control, index) => {
     const unlocked = available(index);
     const wasOpened = unlocked && openedSurpriseIndexes.includes(index);
