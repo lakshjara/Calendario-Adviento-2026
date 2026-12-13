@@ -8,11 +8,11 @@ const isPreviewMode = new URLSearchParams(location.search).get("preview") === "1
 const surprises = [
   { title: "Una carta para mami", letter: true },
   { title: "Nuestro álbum de recuerdos", album: true },
-  { title: "Mommy & Me Date", voucher: true },
+  { title: "Mommy & Me Date", voucher: "cinemaTicket" },
   { title: "Trivia", quiz: true },
   { title: "Cosas que amo de ti", hearts: true },
   { title: "Bola de nieve", globe: true },
-  { title: "Un abrazo enorme", text: "Aunque no siempre estemos en el mismo lugar, quiero que sepas que siempre estás en mi corazón." },
+  { title: "Mami & Laksh Photoshoot", voucher: "photoInvitation" },
   { title: "Nuestros recuerdos", text: "Qué suerte la mía de tener tantos recuerdos contigo. Espero que nos queden muchísimos más por vivir juntas." },
   { title: "Un vale especial", text: "Vale por un plan juntas. Tú eliges el lugar y yo pongo la compañía." },
   { title: "Un día para ti", text: "Hoy acuérdate de consentirte un poquito. Te mereces recibir todo el amor que das." },
@@ -227,18 +227,18 @@ albumPage.addEventListener("pointerup", event => {
   }
 });
 
-// Vale del 15 de diciembre. Prepara el archivo antes del toque que abre Compartir.
+// Vales del 15 y 19 de diciembre. Prepara el archivo antes del toque que abre Compartir.
 const voucher = document.getElementById("voucher");
 const saveVoucher = document.getElementById("saveVoucher");
 const voucherNotice = document.getElementById("voucherNotice");
-let voucherFile;
+const voucherFiles = new Map();
+let activeTicket;
 
-async function prepareVoucher() {
-  if (voucherFile) return;
-  saveVoucher.disabled = true;
+async function prepareVoucher(ticket) {
   voucherNotice.hidden = true;
+  saveVoucher.disabled = !voucherFiles.has(ticket);
+  if (!saveVoucher.disabled) return;
   try {
-    const ticket = document.getElementById("cinemaTicket");
     const drawing = ticket.cloneNode(true);
     // Dibuja el texto aparte para usar la fuente local también desde file://.
     drawing.querySelectorAll("text").forEach(node => node.remove());
@@ -263,17 +263,20 @@ async function prepareVoucher() {
     }
     const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     if (!png) throw new Error("PNG");
-    voucherFile = new File([png], "Mommy-and-Me-Date.png", { type: "image/png" });
+    const filename = ticket.id === "photoInvitation" ? "Mami-and-Laksh-Photoshoot.png" : "Mommy-and-Me-Date.png";
+    voucherFiles.set(ticket, new File([png], filename, { type: "image/png" }));
   } catch {
+    if (ticket !== activeTicket) return;
     voucherNotice.textContent = "No se pudo preparar la imagen. Toca Guardar mi vale para reintentar.";
     voucherNotice.hidden = false;
   } finally {
-    saveVoucher.disabled = false;
+    if (ticket === activeTicket) saveVoucher.disabled = false;
   }
 }
 
 saveVoucher.onclick = async () => {
-  if (!voucherFile) await prepareVoucher();
+  if (!voucherFiles.has(activeTicket)) await prepareVoucher(activeTicket);
+  const voucherFile = voucherFiles.get(activeTicket);
   if (!voucherFile) return;
   const files = [voucherFile];
   try {
@@ -550,7 +553,13 @@ function openDoor(index) {
     quizStart.hidden = false;
   }
   voucher.hidden = !hasVoucher;
-  if (hasVoucher) prepareVoucher();
+  if (hasVoucher) {
+    activeTicket = document.getElementById(surprise.voucher);
+    for (const ticket of voucher.querySelectorAll("svg")) {
+      ticket.toggleAttribute("hidden", ticket !== activeTicket);
+    }
+    prepareVoucher(activeTicket);
+  }
   document.getElementById("modalTitle").hidden = Boolean(hasAlbum || hasVoucher);
   album.hidden = !hasAlbum;
   if (hasAlbum) {

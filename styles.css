@@ -422,9 +422,9 @@ dialog::backdrop { background: #263f4d66; }
 .album-nav button:disabled { opacity: .38; }
 .album-nav svg { width: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-/* Vale del 15 de diciembre */
+/* Vales del 15 y 19 de diciembre */
 #voucher { margin: 12px auto; }
-#cinemaTicket {
+#cinemaTicket, #photoInvitation {
   display: block;
   width: 100%;
   height: auto;
@@ -434,7 +434,7 @@ dialog::backdrop { background: #263f4d66; }
 #saveVoucher:disabled { opacity: .55; }
 #voucherNotice { font: .9rem/1.4 system-ui, sans-serif; }
 @media (prefers-reduced-motion: no-preference) {
-  #cinemaTicket { animation: unfold-ticket .65s ease-out both; }
+  #cinemaTicket, #photoInvitation { animation: unfold-ticket .65s ease-out both; }
 }
 @keyframes unfold-ticket {
   from { opacity: 0; transform: perspective(850px) rotateX(-35deg) scaleY(.65); }
