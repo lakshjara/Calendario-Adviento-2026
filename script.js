@@ -149,14 +149,13 @@ function openFromWelcome() {
   }
 
   // Completa la transición si el navegador omite el evento al cambiar de pestaña.
-  const fallback = setTimeout(revealCalendar, 900);
+  const fallback = setTimeout(revealCalendar, 2000);
   welcome.addEventListener("animationend", revealCalendar);
   welcome.addEventListener("animationcancel", revealCalendar);
   welcome.classList.add("gift-opening");
 }
 
 document.getElementById("openGift").addEventListener("click", openFromWelcome);
-document.getElementById("openCalendar").addEventListener("click", openFromWelcome);
 
 // Copos de nieve animados de la vista del calendario.
 const snowLayer = document.querySelector(".calendar-snow");

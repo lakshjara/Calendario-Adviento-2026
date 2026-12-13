@@ -56,7 +56,9 @@ body {
 .gift-button {
   display: block;
   width: min(100%, 320px);
-  margin: 13px auto 2px;
+  margin: 0 auto 15px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
   padding: 0;
   border: 0;
   border-radius: 14px;
@@ -70,36 +72,28 @@ body {
 }
 
 .welcome-gift { display: block; width: 100%; height: auto; }
-.gift-lid { transform-box: fill-box; transform-origin: 60% 75%; }
-.gift-bow { transform-box: fill-box; transform-origin: 52% 65%; }
+.envelope-flap { transform-origin: 50% 80px; }
+.envelope-flap:not(.envelope-front) { transform: scaleY(0); }
 
 .welcome-message {
-  margin: 7px 0 18px;
+  margin: 7px 0 0;
   color: var(--blue);
   font: 500 clamp(1.18rem, 5.25vw, 1.7rem)/1.22 var(--script);
-}
-
-.welcome .welcome-action {
-  padding-inline: 22px;
-  font: 750 .75rem/1.25 system-ui, Arial, sans-serif;
-  letter-spacing: .07em;
 }
 
 .frame h1:focus { outline: none; }
 
 .screen-entering { animation: screen-enter .36s ease-out both; }
-.gift-opening { animation: screen-leave .23s ease-in .52s both; }
-.gift-opening .gift-bow { animation: bow-sway .48s ease-in-out both; }
-.gift-opening .gift-lid { animation: lid-lift .51s cubic-bezier(.24, .66, .3, 1) .13s both; }
+.gift-opening { animation: screen-leave .28s ease-in 1.45s both; }
+.gift-opening .envelope { animation: lower-envelope .65s ease-in-out both; }
+.gift-opening .envelope-front { animation: lift-flap .36s ease-in both; }
+.gift-opening .envelope-flap:not(.envelope-front) { animation: unfold-flap .34s ease-out .36s both; }
+.gift-opening .envelope-letter { animation: slide-letter .72s cubic-bezier(.22,.7,.25,1) .58s both; }
 
-@keyframes bow-sway {
-  25% { transform: rotate(5deg) scaleY(.95); }
-  65% { transform: rotate(-4deg); }
-  to { transform: rotate(0deg); }
-}
-@keyframes lid-lift {
-  to { transform: translate(8px, -38px) rotate(-7deg); }
-}
+@keyframes lower-envelope { to { transform: translateY(21px); } }
+@keyframes lift-flap { to { transform: scaleY(0); } }
+@keyframes unfold-flap { to { transform: scaleY(-1); } }
+@keyframes slide-letter { to { transform: translateY(-94px); } }
 @keyframes screen-leave { to { opacity: 0; } }
 @keyframes screen-enter {
   from { opacity: 0; transform: translateY(5px); }
