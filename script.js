@@ -25,6 +25,56 @@ const xlinkNamespace = "http://www.w3.org/1999/xlink";
 const controls = [...document.querySelectorAll("#calendar .opening")];
 const modal = document.getElementById("gift");
 
+// Un solo reproductor conserva la posición al abrir y cerrar sorpresas.
+const playlist = ["music/01.mp3", "music/02.mp3", "music/03.mp3"];
+let trackIndex = 0;
+const music = new Audio();
+music.preload = "none";
+music.src = playlist[trackIndex];
+music.volume = 0.3;
+const musicToggle = document.getElementById("musicToggle");
+
+function updateMusicButton() {
+  musicToggle.classList.toggle("music-paused", music.paused);
+  musicToggle.setAttribute("aria-label", music.paused ? "Reproducir música" : "Pausar música");
+}
+
+function playMusic() {
+  music.play().catch(updateMusicButton);
+}
+
+music.addEventListener("play", updateMusicButton);
+music.addEventListener("pause", updateMusicButton);
+music.addEventListener("ended", () => {
+  trackIndex = (trackIndex + 1) % playlist.length;
+  music.src = playlist[trackIndex];
+  playMusic();
+});
+musicToggle.addEventListener("click", () => {
+  if (music.paused) playMusic();
+  else music.pause();
+});
+
+// Para incluir un video, agrega video: "videos/recuerdo.mp4" a la sorpresa.
+const giftVideo = document.getElementById("modalVideo");
+let resumeAfterVideo = false;
+giftVideo.addEventListener("play", () => {
+  if (!music.paused) {
+    resumeAfterVideo = true;
+    music.pause();
+  }
+});
+
+function restoreMusic() {
+  if (!resumeAfterVideo) return;
+  resumeAfterVideo = false;
+  playMusic();
+}
+
+giftVideo.addEventListener("pause", restoreMusic);
+giftVideo.addEventListener("ended", restoreMusic);
+giftVideo.addEventListener("error", restoreMusic);
+
 // Guarda y recupera las sorpresas abiertas.
 const storageKey = "adviento-" + calendarYear + (isPreviewMode ? "-prueba" : "");
 let openedSurpriseIndexes = [];
@@ -99,6 +149,8 @@ function openDoor(index) {
   photo.hidden = !(unlocked && surprise.photo);
   if (!photo.hidden) photo.src = surprise.photo;
   else photo.removeAttribute("src");
+  giftVideo.hidden = !(unlocked && surprise.video);
+  if (!giftVideo.hidden) giftVideo.src = surprise.video;
   if (unlocked && !openedSurpriseIndexes.includes(index)) {
     openedSurpriseIndexes.push(index);
     try { localStorage.setItem(storageKey, JSON.stringify(openedSurpriseIndexes)); } catch {}
@@ -110,6 +162,12 @@ document.getElementById("close").onclick = () => modal.close();
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
 modal.addEventListener("close", () => {
+  if (!giftVideo.hidden) {
+    giftVideo.pause();
+    giftVideo.removeAttribute("src");
+    giftVideo.load();
+    restoreMusic();
+  }
   const control = controls[selectedOpeningIndex];
   control.classList.remove("opening-now");
   control.focus({ preventScroll: true });
@@ -135,6 +193,7 @@ function showCalendar() {
 
 function openFromWelcome() {
   if (welcome.hidden || welcome.classList.contains("gift-opening")) return;
+  playMusic();
   if (reducedMotion.matches) {
     showCalendar();
     return;

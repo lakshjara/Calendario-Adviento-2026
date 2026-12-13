@@ -220,6 +220,7 @@ dialog::backdrop { background: #263f4d66; }
 #modalDay { margin: 9px 0; color: var(--ink); font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; }
 #modalTitle { margin: 8px 0; color: var(--blue); font: 400 clamp(1.75rem, 8vw, 2.4rem)/1.05 Georgia, serif; }
 #modalText { margin: 14px 0 20px; font: 400 clamp(1.1rem, 5vw, 1.25rem)/1.45 Georgia, serif; white-space: pre-line; }
+#modalVideo { display: block; width: 100%; max-height: 45svh; margin: 10px auto; }
 #modalPhoto { width: 100%; max-height: 250px; object-fit: contain; margin: 10px auto; border-radius: 4px; }
 .action { min-height: 44px; padding: 9px 18px; border: 0; border-radius: 24px; background: var(--ink); color: var(--cream); cursor: pointer; }
 .action:focus-visible, .close:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
@@ -238,3 +239,23 @@ dialog::backdrop { background: #263f4d66; }
   .fill { transition: none; }
   .window:not(.locked) .opening-face, .twinkle, .lantern-halo { animation: none; }
 }
+
+#musicToggle {
+  position: fixed;
+  z-index: 6;
+  top: calc(6px + env(safe-area-inset-top, 0px));
+  right: calc(6px + env(safe-area-inset-right, 0px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #a8cadb;
+  border-radius: 50%;
+  background: var(--cream);
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#musicToggle:not(.music-paused) .music-slash { display: none; }
