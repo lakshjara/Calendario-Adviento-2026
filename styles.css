@@ -725,3 +725,37 @@ dialog::backdrop { background: #263f4d66; }
   35% { opacity: 1; }
   to { transform: translate(8px, 36px) rotate(150deg); opacity: 0; }
 }
+
+/* Tarjeta del 22 de diciembre */
+#scratchCard { margin: 8px 0 12px; color: var(--ink); }
+.scratch-holly { display: block; width: 145px; margin: 0 auto 12px; }
+.scratch-panel {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  outline: 1px solid #97bed2;
+  outline-offset: 4px;
+  background: #fff6e7;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#scratchSecret { padding: 40px 8px; }
+#scratchSecret p { margin: 0; font: 1.08rem/1.35 Georgia, serif; }
+#scratchSecret p:first-child { font: 700 1.73rem/1.2 var(--script); margin-bottom: 12px; }
+#scratchSecret p:last-child { font: 600 1.48rem/1.2 var(--script); color: #44738d; margin-top: 18px; }
+#scratchCanvas, .scratch-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
+#scratchCanvas { cursor: crosshair; touch-action: none; -webkit-touch-callout: none; }
+#scratchCanvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
+.scratch-stars { opacity: 0; pointer-events: none; }
+.scratched #scratchCanvas { opacity: 0; pointer-events: none; }
+.scratched .scratch-stars { opacity: 1; }
+#scratchReset { margin-top: 22px; background: #44738d; min-width: 170px; }
+@media (prefers-reduced-motion: no-preference) {
+  .scratched #scratchCanvas { transition: opacity .48s ease-out; }
+  .scratched .scratch-stars { animation: scratch-sparkle 1s ease-out both; }
+}
+@keyframes scratch-sparkle {
+  from { opacity: 0; transform: scale(.64) rotate(-5deg); }
+  60% { opacity: 1; transform: scale(1.06) rotate(2deg); }
+  to { opacity: 1; transform: scale(1); }
+}

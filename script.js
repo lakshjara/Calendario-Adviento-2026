@@ -15,7 +15,7 @@ const surprises = [
   { title: "Mami & Laksh Photoshoot", voucher: "photoInvitation" },
   { title: "Nuestro Eurotrip", journey: true },
   { title: "Todo lo que has sembrado en mí", garden: true },
-  { title: "Un día para ti", text: "Hoy acuérdate de consentirte un poquito. Te mereces recibir todo el amor que das." },
+  { title: "Raspa y descubre", scratch: true },
   { title: "Ya casi es Navidad", text: "Uno de mis regalos más grandes es tenerte en mi vida. Gracias por ser mi mamá." },
   { title: "Feliz Navidad, mamá", text: "Te amo muchísimo. Gracias por ser mi hogar, por cuidarme, por escucharme y por siempre estar conmigo. Ojalá podamos seguir compartiendo muchas Navidades juntas." }
 ];
@@ -677,12 +677,153 @@ function buildGarden() {
   updateGarden();
 }
 
+// Tarjeta del 22 de diciembre. El lienzo mantiene la misma resolución al girar el teléfono.
+const scratchCard = document.getElementById("scratchCard");
+const scratchCanvas = document.getElementById("scratchCanvas");
+const scratchContext = scratchCanvas.getContext("2d", { willReadFrequently: true });
+const scratchSecret = document.getElementById("scratchSecret");
+const scratchReset = document.getElementById("scratchReset");
+let scratchPointer = null;
+let scratchCheck;
+
+// Conserva la textura original al reajustar solo los copos tras un cambio de tamaño.
+const scratchBase = document.createElement("canvas");
+function drawScratchFlakes() {
+  const { width, height } = scratchCanvas.getBoundingClientRect();
+  if (!width || !height) return;
+  const sx = width / scratchCanvas.width;
+  const sy = height / scratchCanvas.height;
+  const unit = Math.min(sx, sy);
+  const ctx = scratchContext;
+  ctx.save();
+  // Pinta únicamente sobre la capa que sigue sin raspar.
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.drawImage(scratchBase, 0, 0);
+  ctx.strokeStyle = "#ffffffdc";
+  ctx.lineWidth = 2.8;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  for (const [x, y, size, angle] of [[83, 79, 1, -9], [475, 66, .68, 15], [517, 335, .94, 8], [150, 355, .72, -17]]) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(size * unit / sx, size * unit / sy);
+    ctx.rotate(angle * Math.PI / 180);
+    ctx.beginPath();
+    for (let arm = 0; arm < 6; arm++) {
+      ctx.moveTo(0, 0);
+      ctx.lineTo(0, -44);
+      ctx.moveTo(-10, -34);
+      ctx.lineTo(0, -24);
+      ctx.lineTo(10, -34);
+      ctx.moveTo(-7, -21);
+      ctx.lineTo(0, -14);
+      ctx.lineTo(7, -21);
+      ctx.rotate(Math.PI / 3);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+new ResizeObserver(drawScratchFlakes).observe(scratchCanvas);
+
+function resetScratch() {
+  clearTimeout(scratchCheck);
+  scratchCheck = null;
+  scratchPointer = null;
+  scratchCard.classList.remove("scratched");
+  scratchSecret.setAttribute("aria-hidden", "true");
+  scratchCanvas.tabIndex = 0;
+  const ctx = scratchContext;
+  const { width, height } = scratchCanvas;
+  ctx.globalCompositeOperation = "source-over";
+  const satin = ctx.createLinearGradient(0, 0, width, height);
+  ["#97bed2", "#d5e8ed", "#a8cadb", "#e6f2f5", "#97bed2"].forEach((color, i) => satin.addColorStop(i / 4, color));
+  ctx.fillStyle = satin;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#ffffff75";
+  for (let i = 0; i < 2300; i++) {
+    const size = 1 + Math.random() * 2;
+    ctx.fillRect(Math.random() * width, Math.random() * height, size, size);
+  }
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#2b5268";
+  ctx.font = '600 60px "Dancing Script", Georgia, serif';
+  ctx.fillText("Raspa aquí", width / 2, height / 2 + 16);
+  ctx.restore();
+  scratchBase.width = width;
+  scratchBase.height = height;
+  scratchBase.getContext("2d").drawImage(scratchCanvas, 0, 0);
+  drawScratchFlakes();
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.lineWidth = 82;
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#000";
+}
+
+function revealScratch() {
+  scratchCard.classList.add("scratched");
+  scratchSecret.removeAttribute("aria-hidden");
+  scratchCanvas.tabIndex = -1;
+  scratchPointer = null;
+}
+
+function checkScratch() {
+  scratchCheck = null;
+  const { width, height } = scratchCanvas;
+  const pixels = scratchContext.getImageData(0, 0, width, height).data;
+  let cleared = 0;
+  // Muestrea una cuadrícula para no contar dos veces los trazos superpuestos.
+  for (let y = 4; y < height; y += 8) {
+    for (let x = 4; x < width; x += 8) {
+      if (pixels[(y * width + x) * 4 + 3] < 128) cleared++;
+    }
+  }
+  if (cleared * 64 >= width * height * .5) revealScratch();
+}
+
+function scratch(event) {
+  if (event.pointerId !== scratchPointer) return;
+  const rect = scratchCanvas.getBoundingClientRect();
+  const x = (event.clientX - rect.left) * scratchCanvas.width / rect.width;
+  const y = (event.clientY - rect.top) * scratchCanvas.height / rect.height;
+  if (event.type === "pointerdown") scratchContext.moveTo(x - .01, y);
+  scratchContext.lineTo(x, y);
+  scratchContext.stroke();
+  scratchContext.beginPath();
+  scratchContext.moveTo(x, y);
+  if (scratchCheck == null) scratchCheck = setTimeout(checkScratch, 100);
+}
+
+scratchCanvas.addEventListener("pointerdown", event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  scratchPointer = event.pointerId;
+  scratchCanvas.setPointerCapture(scratchPointer);
+  scratchContext.beginPath();
+  scratch(event);
+});
+scratchCanvas.addEventListener("pointermove", scratch);
+scratchCanvas.addEventListener("lostpointercapture", event => {
+  if (event.pointerId === scratchPointer) scratchPointer = null;
+});
+scratchCanvas.addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    revealScratch();
+    scratchReset.focus({ preventScroll: true });
+  }
+});
+scratchReset.onclick = resetScratch;
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  const hasScratch = unlocked && surprise.scratch;
+  scratchCard.hidden = !hasScratch;
   const hasGarden = unlocked && surprise.garden;
   garden.hidden = !hasGarden;
   if (hasGarden) buildGarden();
@@ -703,7 +844,7 @@ function openDoor(index) {
   const hasQuiz = unlocked && surprise.quiz;
   const hasHearts = unlocked && surprise.hearts;
   reasons.hidden = !hasHearts;
-  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden);
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden || hasScratch);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;
@@ -749,6 +890,7 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
+  if (hasScratch) resetScratch();
   if (customGift) modal.scrollTop = 0;
 }
 document.getElementById("done").onclick = () => modal.close();
