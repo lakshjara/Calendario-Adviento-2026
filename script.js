@@ -8,7 +8,7 @@ const isPreviewMode = new URLSearchParams(location.search).get("preview") === "1
 const surprises = [
   { title: "Una carta para mami", letter: true },
   { title: "Nuestro álbum de recuerdos", album: true },
-  { title: "Un ratito juntas", text: "Vale por una tarde de café o chocolate caliente, platicando de todo y de nada." },
+  { title: "Mommy & Me Date", voucher: true },
   { title: "Mi deseo para ti", text: "Deseo que siempre encuentres tiempo para ti, que te pasen cosas bonitas y que seas muy feliz." },
   { title: "Algo dulce", text: "Hoy te mereces un antojito, un descanso y un momento solo para ti." },
   { title: "Una canción para ti", text: "Hoy quiero que escuches una de tus canciones favoritas y te acuerdes de todos los momentos bonitos que hemos vivido." },
@@ -227,6 +227,72 @@ albumPage.addEventListener("pointerup", event => {
   }
 });
 
+// Vale del 15 de diciembre. Prepara el archivo antes del toque que abre Compartir.
+const voucher = document.getElementById("voucher");
+const saveVoucher = document.getElementById("saveVoucher");
+const voucherNotice = document.getElementById("voucherNotice");
+let voucherFile;
+
+async function prepareVoucher() {
+  if (voucherFile) return;
+  saveVoucher.disabled = true;
+  voucherNotice.hidden = true;
+  try {
+    const ticket = document.getElementById("cinemaTicket");
+    const drawing = ticket.cloneNode(true);
+    // Dibuja el texto aparte para usar la fuente local también desde file://.
+    drawing.querySelectorAll("text").forEach(node => node.remove());
+    const canvas = document.createElement("canvas");
+    const scale = 4;
+    canvas.width = ticket.viewBox.baseVal.width * scale;
+    canvas.height = ticket.viewBox.baseVal.height * scale;
+    drawing.setAttribute("width", canvas.width);
+    drawing.setAttribute("height", canvas.height);
+    const image = new Image();
+    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(drawing));
+    await Promise.all([image.decode(), document.fonts.load('700 41px "Dancing Script"')]);
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(image, 0, 0);
+    ctx.scale(scale, scale);
+    ctx.textAlign = "center";
+    for (const line of ticket.querySelectorAll("text")) {
+      const style = getComputedStyle(line);
+      ctx.font = style.fontWeight + " " + style.fontSize + " " + style.fontFamily;
+      ctx.fillStyle = style.fill;
+      ctx.fillText(line.textContent, Number(line.getAttribute("x")), Number(line.getAttribute("y")));
+    }
+    const png = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+    if (!png) throw new Error("PNG");
+    voucherFile = new File([png], "Mommy-and-Me-Date.png", { type: "image/png" });
+  } catch {
+    voucherNotice.textContent = "No se pudo preparar la imagen. Toca Guardar mi vale para reintentar.";
+    voucherNotice.hidden = false;
+  } finally {
+    saveVoucher.disabled = false;
+  }
+}
+
+saveVoucher.onclick = async () => {
+  if (!voucherFile) await prepareVoucher();
+  if (!voucherFile) return;
+  const files = [voucherFile];
+  try {
+    if (navigator.canShare?.({ files })) {
+      await navigator.share({ files });
+      return;
+    }
+  } catch (error) {
+    if (error.name === "AbortError") return;
+  }
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(voucherFile);
+  link.download = voucherFile.name;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+};
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
@@ -235,7 +301,10 @@ function openDoor(index) {
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
   const hasLetter = unlocked && surprise.letter;
   const hasAlbum = unlocked && surprise.album;
-  document.getElementById("modalTitle").hidden = Boolean(hasAlbum);
+  const hasVoucher = unlocked && surprise.voucher;
+  voucher.hidden = !hasVoucher;
+  if (hasVoucher) prepareVoucher();
+  document.getElementById("modalTitle").hidden = Boolean(hasAlbum || hasVoucher);
   album.hidden = !hasAlbum;
   if (hasAlbum) {
     album.classList.remove("album-open");
@@ -245,9 +314,9 @@ function openDoor(index) {
     showPage(0);
   }
   letterEnvelope.hidden = !hasLetter;
-  document.getElementById("modalOrnament").toggleAttribute("hidden", Boolean(hasLetter || hasAlbum));
+  document.getElementById("modalOrnament").toggleAttribute("hidden", Boolean(hasLetter || hasAlbum || hasVoucher));
   const modalText = document.getElementById("modalText");
-  modalText.hidden = Boolean(hasLetter || hasAlbum);
+  modalText.hidden = Boolean(hasLetter || hasAlbum || hasVoucher);
   modalText.textContent = unlocked ? (surprise.text || "") : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
   const ornament = document.querySelector("#modalOrnament use");
   const symbol = "#" + (unlocked ? controls[index].dataset.symbol : "love-heart");
@@ -265,7 +334,7 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
-  if (hasLetter || hasAlbum) modal.scrollTop = 0;
+  if (hasLetter || hasAlbum || hasVoucher) modal.scrollTop = 0;
 }
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });

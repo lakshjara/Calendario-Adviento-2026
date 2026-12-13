@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf7ef">
 <title>Calendario de Adviento para mami</title>
-<link rel="stylesheet" href="styles.css?v=20261212.8">
+<link rel="stylesheet" href="styles.css?v=20261212.10">
 </head>
 <body>
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -387,8 +387,72 @@
       <button type="button" aria-label="Página siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
     </div>
   </section>
+  <section id="voucher" hidden>
+    <svg id="cinemaTicket" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 580" width="360" height="580" fill="#2b5268" text-anchor="middle" font-family="Georgia, serif" font-size="19">
+      <defs>
+        <path id="ticketSpark" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9" fill="#cd4e49"/>
+        <g id="ticketPine" stroke="#44738d" stroke-width="2" stroke-linecap="round">
+          <path d="M0 0l23 10M5 2l1 6m4-4 1 7m4-5 1 7M6 2l6-3m-1 5 7-3m-2 6 7-3"/>
+          <g stroke="none" fill="#cd4e49"><circle cx="26" cy="11" r="3"/><circle cx="22" cy="15" r="3"/></g>
+        </g>
+        <pattern id="ticketBars" width="43" height="30" patternUnits="userSpaceOnUse">
+          <path d="M0 0h2v30H0zm4 0h5v30H4zm8 0h1v30h-1zm4 0h3v30h-3zm5 0h1v30h-1zm4 0h6v30h-6zm9 0h2v30h-2zm4 0h1v30h-1z"/>
+        </pattern>
+      </defs>
+      <path fill="#fcf7ef" stroke="#5b97b8" stroke-width="4" d="M15 3H345Q357 3 357 15V360a15 15 0 0 0 0 30V565Q357 577 345 577H15Q3 577 3 565V390a15 15 0 0 0 0-30V15Q3 3 15 3Z"/>
+      <g fill="none" stroke="#97bed2" stroke-width="1.5">
+        <path d="M12 348V24Q24 24 24 12H336Q336 24 348 24V348M12 402V556Q24 556 24 568H336Q336 556 348 556V402"/>
+        <path d="M29 375H331" stroke-dasharray="5 5"/>
+        <path d="M24 60V342M336 60V342M24 408V536M336 408V536" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 12"/>
+      </g>
+      <use href="#ticketPine" transform="translate(31 27)"/>
+      <use href="#ticketPine" transform="translate(329 27) scale(-1 1)"/>
+      <text x="180" y="44" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="#44738d">VALE EXCLUSIVO PARA MAMI</text>
+      <text x="180" y="93" font-family="Dancing Script" font-weight="700" font-size="41">Mommy &amp; Me Date</text>
+      <g stroke="#44738d" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+        <!-- Palomitas -->
+        <g transform="translate(94 152) rotate(-10)">
+          <path fill="#fff2d8" d="M-22-8q-11-10 0-15-1-10 10-8 6-14 15-3 12-7 15 5 12 1 8 12 6 7-3 12Z"/>
+          <path fill="none" stroke="#dc9e72" d="M-15-18q0-7 7-5m8-4q4-1 5 4m3 7q0-6 7-5"/>
+          <path fill="#fff6e7" d="M-25-10H25L18 30H-18Z"/>
+          <path fill="#cd4e49" stroke="none" d="M-23-9h9l4 38h-7Zm19 0h8v38h-8Zm18 0h9l-6 38h-7Z"/>
+          <rect x="-27" y="-13" width="54" height="6" rx="2" fill="#f4d5d0"/>
+        </g>
+        <!-- Carrete y película -->
+        <path fill="#a8cadb" d="M175 166q15 13 40-3l5 11q-24 17-47 3Z"/>
+        <path d="M187 177l-1-6m10 5-2-6m11 3-3-6m11 2-3-6"/>
+        <circle cx="178" cy="147" r="31" fill="#d5e8ed"/>
+        <g fill="#44738d">
+          <circle cx="178" cy="147" r="3"/><circle cx="178" cy="130" r="6"/>
+          <circle cx="162" cy="142" r="6"/><circle cx="194" cy="142" r="6"/>
+          <circle cx="168" cy="161" r="6"/><circle cx="188" cy="161" r="6"/>
+        </g>
+        <!-- Mascarilla facial de tela -->
+        <g transform="translate(271 149) rotate(8)">
+          <path fill="#f4d5d0" fill-rule="evenodd" d="M-27-3Q-27-32 0-32T27-3L26 4 20 6 26 8Q24 19 16 25L12 20 13 27Q0 37-13 27L-12 20-16 25Q-24 19-26 8L-20 6-26 4Z
+            M-18-6a7 4.5 0 1 0 14 0a7 4.5 0 1 0-14 0
+            M4-6a7 4.5 0 1 0 14 0a7 4.5 0 1 0-14 0
+            M-4 5Q0-5 4 5Q5 9 0 9T-4 5Z
+            M-9 16Q0 13 9 16Q0 23-9 16Z"/>
+          <path fill="none" stroke="#fff6e7" d="M-20-16Q-14-27 0-27M-21 12l3 5M21 12l-3 5"/>
+        </g>
+      </g>
+      <use href="#ticketSpark" x="133" y="121"/><use href="#ticketSpark" x="228" y="137"/>
+      <text x="180" y="216" font-size="22" font-weight="700">Un día solo para nosotras</text>
+      <text x="180" y="267">Maratón de películas en</text>
+      <text x="180" y="299">pijamas con skincare, gusguera</text>
+      <text x="180" y="331">y muchos apapachos.</text>
+      <text x="180" y="411" font-size="18">Válido para cuando tú quieras.</text>
+      <text x="180" y="439" font-size="18">Sin fecha de vencimiento.</text>
+      <text x="180" y="491" font-family="Dancing Script" font-size="33" font-weight="700" fill="#44738d">Con amor, Laksh.</text>
+      <rect x="73" y="517" width="214" height="31" fill="url(#ticketBars)"/>
+      <use href="#ticketSpark" x="52" y="532"/><use href="#ticketSpark" x="308" y="532"/>
+    </svg>
+    <button class="action" id="saveVoucher" type="button" disabled>Guardar mi vale</button>
+    <p id="voucherNotice" role="status" hidden></p>
+  </section>
   <button class="action" id="done">Regresar al calendario</button>
 </dialog>
-<script src="script.js?v=20261212.9"></script>
+<script src="script.js?v=20261212.10"></script>
 </body>
 </html>
