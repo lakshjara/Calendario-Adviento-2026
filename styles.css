@@ -759,3 +759,57 @@ dialog::backdrop { background: #263f4d66; }
   60% { opacity: 1; transform: scale(1.06) rotate(2deg); }
   to { opacity: 1; transform: scale(1); }
 }
+
+/* Rompecabezas del 23 de diciembre */
+#gift:has(#puzzle:not([hidden])) { padding: 8px 14px 18px; }
+#puzzle { color: var(--ink); margin-bottom: 10px; }
+#puzzleHint { margin: 10px 0 0; font: 1rem/1.3 Georgia, serif; }
+#puzzleHelp summary {
+  width: fit-content;
+  margin: auto;
+  padding: 12px;
+  cursor: pointer;
+  color: #44738d;
+  font: 600 .88rem system-ui, sans-serif;
+}
+#puzzleHelp img { display: block; width: min(45%, 18svh); height: auto; margin: 0 auto 10px; }
+#puzzleCount { font: 600 .85rem system-ui, sans-serif; margin: 0 0 10px; }
+#puzzleBoard, #puzzlePhoto {
+  display: block;
+  width: min(100%, 35svh);
+  height: auto;
+  margin: 0 auto;
+  outline: 1px solid #97bed2;
+  outline-offset: 3px;
+}
+#puzzleBoard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  aspect-ratio: 3693 / 5539;
+}
+#puzzleBoard button {
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  background: var(--cream) var(--puzzle-image) no-repeat;
+  background-size: 300% 400%;
+  box-shadow: inset 0 0 0 1px var(--cream);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#puzzleBoard button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 4px #cd4e49, inset 0 0 0 6px var(--cream);
+}
+#puzzleMessage {
+  margin: 10px 0 0;
+  font: 600 1.5rem/1.18 var(--script);
+  text-wrap: balance;
+}
+#puzzleMessage svg { display: block; margin: auto; width: 130px; }
+#puzzleReplay { margin-top: 16px; min-width: 170px; background: #44738d; }
+@media (prefers-reduced-motion: no-preference) {
+  #puzzleMessage { animation: screen-enter .45s ease-out both; }
+  #puzzleMessage svg { animation: quiz-cheer .8s ease-out both; }
+}

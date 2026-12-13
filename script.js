@@ -16,7 +16,7 @@ const surprises = [
   { title: "Nuestro Eurotrip", journey: true },
   { title: "Todo lo que has sembrado en mí", garden: true },
   { title: "Raspa y descubre", scratch: true },
-  { title: "Ya casi es Navidad", text: "Uno de mis regalos más grandes es tenerte en mi vida. Gracias por ser mi mamá." },
+  { title: "Rompecabezas", puzzle: true },
   { title: "Feliz Navidad, mamá", text: "Te amo muchísimo. Gracias por ser mi hogar, por cuidarme, por escucharme y por siempre estar conmigo. Ojalá podamos seguir compartiendo muchas Navidades juntas." }
 ];
 // para agregar fotos: photo: "fotos/recuerdo.jpg" dentro de una sorpresa
@@ -816,12 +816,84 @@ scratchCanvas.addEventListener("keydown", event => {
 });
 scratchReset.onclick = resetScratch;
 
+// Rompecabezas del 23 de diciembre.
+const puzzle = document.getElementById("puzzle");
+const puzzleBoard = document.getElementById("puzzleBoard");
+const puzzlePhoto = document.getElementById("puzzlePhoto");
+const puzzleHelp = document.getElementById("puzzleHelp");
+const puzzleMessage = document.getElementById("puzzleMessage");
+const puzzleCount = document.getElementById("puzzleCount");
+const puzzlePieces = Array.from({ length: 12 }, (_, position) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.setAttribute("aria-label", "Fila " + (Math.floor(position / 3) + 1) + ", columna " + (position % 3 + 1));
+  button.onclick = () => selectPiece(position);
+  puzzleBoard.append(button);
+  return button;
+});
+let layout = [];
+let selectedPiece = null;
+
+function drawPuzzle() {
+  const correct = layout.filter((piece, position) => piece === position).length;
+  const solved = correct === layout.length;
+  puzzleCount.textContent = correct + " de " + layout.length + " piezas en su lugar";
+  puzzlePieces.forEach((button, position) => {
+    const piece = layout[position];
+    button.style.backgroundPosition = (piece % 3) * 50 + "% " + Math.floor(piece / 3) * 100 / 3 + "%";
+    button.setAttribute("aria-pressed", String(selectedPiece === position));
+  });
+  puzzleBoard.hidden = solved;
+  puzzlePhoto.hidden = !solved;
+  puzzleHelp.hidden = solved;
+  puzzleMessage.hidden = !solved;
+  document.getElementById("puzzleHint").hidden = solved;
+  if (solved) {
+    puzzleHelp.open = false;
+    puzzleMessage.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "instant" : "smooth" });
+  }
+}
+
+function selectPiece(position) {
+  if (selectedPiece === null) {
+    selectedPiece = position;
+  } else {
+    [layout[selectedPiece], layout[position]] = [layout[position], layout[selectedPiece]];
+    selectedPiece = null;
+  }
+  drawPuzzle();
+}
+
+function shufflePuzzle() {
+  if (!puzzlePhoto.hasAttribute("src")) {
+    puzzlePhoto.src = "assets/day-23/puzzle.jpeg";
+    puzzleHelp.querySelector("img").src = puzzlePhoto.src;
+    puzzleBoard.style.setProperty("--puzzle-image", 'url("' + puzzlePhoto.src + '")');
+  }
+  puzzleHelp.open = false;
+  selectedPiece = null;
+  // Empieza con las doce piezas fuera de su posición.
+  do {
+    layout = puzzlePieces.map((_, i) => i);
+    for (let i = layout.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [layout[i], layout[j]] = [layout[j], layout[i]];
+    }
+  } while (layout.some((piece, position) => piece === position));
+  drawPuzzle();
+  modal.scrollTop = 0;
+}
+document.getElementById("puzzleReplay").onclick = shufflePuzzle;
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  const hasPuzzle = unlocked && surprise.puzzle;
+  puzzle.hidden = !hasPuzzle;
+  if (hasPuzzle) shufflePuzzle();
   const hasScratch = unlocked && surprise.scratch;
   scratchCard.hidden = !hasScratch;
   const hasGarden = unlocked && surprise.garden;
@@ -844,7 +916,7 @@ function openDoor(index) {
   const hasQuiz = unlocked && surprise.quiz;
   const hasHearts = unlocked && surprise.hearts;
   reasons.hidden = !hasHearts;
-  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden || hasScratch);
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden || hasScratch || hasPuzzle);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;
