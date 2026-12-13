@@ -7,7 +7,7 @@ const isPreviewMode = new URLSearchParams(location.search).get("preview") === "1
 // Mensajes de las 12 sorpresas.
 const surprises = [
   { title: "Una carta para mami", letter: true },
-  { title: "Gracias, mamá", text: "Gracias por todas esas cosas que haces por mí, incluso las que a veces no noto. Eres increíble y espero que nunca lo olvides." },
+  { title: "Nuestro álbum de recuerdos", album: true },
   { title: "Un ratito juntas", text: "Vale por una tarde de café o chocolate caliente, platicando de todo y de nada." },
   { title: "Mi deseo para ti", text: "Deseo que siempre encuentres tiempo para ti, que te pasen cosas bonitas y que seas muy feliz." },
   { title: "Algo dulce", text: "Hoy te mereces un antojito, un descanso y un momento solo para ti." },
@@ -171,6 +171,62 @@ letterEnvelope.addEventListener("animationend", event => {
   if (event.target === letterEnvelope && event.animationName === "screen-leave") revealLetter();
 });
 
+// Álbum del 14 de diciembre.
+const album = document.getElementById("album");
+const albumCover = document.getElementById("albumCover");
+const albumPage = album.querySelector(".album-page");
+const albumNav = album.querySelector(".album-nav");
+const [previousPage, nextPage] = albumNav.querySelectorAll("button");
+const albumPhoto = document.getElementById("albumPhoto");
+const photos = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, "0") + ".jpeg");
+let pageIndex = 0;
+
+function showPage(index) {
+  if (index < 0 || index >= photos.length) return;
+  const backwards = index < pageIndex;
+  pageIndex = index;
+  albumPhoto.src = "assets/day-14/" + photos[index];
+  albumPhoto.alt = "Fotografía " + (index + 1);
+  document.getElementById("albumCount").textContent = (index + 1) + " de " + photos.length;
+  previousPage.disabled = index === 0;
+  nextPage.disabled = index === photos.length - 1;
+  document.getElementById("albumEnding").hidden = !nextPage.disabled;
+  if (!albumNav.hidden && !reducedMotion.matches) {
+    albumPage.animate([
+      { transform: "rotateY(" + (backwards ? -55 : 55) + "deg)", opacity: .5 },
+      { transform: "rotateY(0)", opacity: 1 }
+    ], { duration: 380, easing: "ease-out" });
+  }
+}
+
+albumCover.addEventListener("click", () => {
+  document.getElementById("modalTitle").hidden = false;
+  album.classList.add("album-open");
+  albumCover.disabled = true;
+  albumPage.removeAttribute("aria-hidden");
+  albumNav.hidden = false;
+  nextPage.focus({ preventScroll: true });
+});
+previousPage.onclick = () => showPage(pageIndex - 1);
+nextPage.onclick = () => showPage(pageIndex + 1);
+
+let swipeStart;
+albumPage.addEventListener("pointerdown", event => {
+  if (!event.isPrimary) return;
+  swipeStart = { x: event.clientX, y: event.clientY };
+  albumPage.setPointerCapture(event.pointerId);
+});
+albumPage.addEventListener("pointercancel", () => { swipeStart = null; });
+albumPage.addEventListener("pointerup", event => {
+  if (!swipeStart || !event.isPrimary) return;
+  const dx = event.clientX - swipeStart.x;
+  const dy = event.clientY - swipeStart.y;
+  swipeStart = null;
+  if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+    showPage(pageIndex + (dx < 0 ? 1 : -1));
+  }
+});
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
@@ -178,10 +234,20 @@ function openDoor(index) {
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
   const hasLetter = unlocked && surprise.letter;
+  const hasAlbum = unlocked && surprise.album;
+  document.getElementById("modalTitle").hidden = Boolean(hasAlbum);
+  album.hidden = !hasAlbum;
+  if (hasAlbum) {
+    album.classList.remove("album-open");
+    albumCover.disabled = false;
+    albumNav.hidden = true;
+    albumPage.setAttribute("aria-hidden", "true");
+    showPage(0);
+  }
   letterEnvelope.hidden = !hasLetter;
-  document.getElementById("modalOrnament").toggleAttribute("hidden", !!hasLetter);
+  document.getElementById("modalOrnament").toggleAttribute("hidden", Boolean(hasLetter || hasAlbum));
   const modalText = document.getElementById("modalText");
-  modalText.hidden = !!hasLetter;
+  modalText.hidden = Boolean(hasLetter || hasAlbum);
   modalText.textContent = unlocked ? (surprise.text || "") : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
   const ornament = document.querySelector("#modalOrnament use");
   const symbol = "#" + (unlocked ? controls[index].dataset.symbol : "love-heart");
@@ -199,7 +265,7 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
-  if (hasLetter) modal.scrollTop = 0;
+  if (hasLetter || hasAlbum) modal.scrollTop = 0;
 }
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
