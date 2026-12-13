@@ -204,18 +204,6 @@ dialog {
 }
 
 dialog::backdrop { background: #263f4d66; }
-.close {
-  position: absolute;
-  top: 5px;
-  right: 5px;
-  width: 44px;
-  height: 44px;
-  border: 0;
-  background: none;
-  color: var(--blue);
-  font: 27px/1 Arial, sans-serif;
-  cursor: pointer;
-}
 #modalOrnament { width: 52px; height: 52px; }
 #modalDay { margin: 9px 0; color: var(--ink); font-size: .69rem; letter-spacing: .12em; text-transform: uppercase; }
 #modalTitle { margin: 8px 0; color: var(--blue); font: 400 clamp(1.75rem, 8vw, 2.4rem)/1.05 Georgia, serif; }
@@ -223,7 +211,7 @@ dialog::backdrop { background: #263f4d66; }
 #modalVideo { display: block; width: 100%; max-height: 45svh; margin: 10px auto; }
 #modalPhoto { width: 100%; max-height: 250px; object-fit: contain; margin: 10px auto; border-radius: 4px; }
 .action { min-height: 44px; padding: 9px 18px; border: 0; border-radius: 24px; background: var(--ink); color: var(--cream); cursor: pointer; }
-.action:focus-visible, .close:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.action:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 /* Los copos solo están activos mientras se muestra el pueblo. */
 #advent[hidden] ~ .calendar-snow { display: none; }
@@ -282,4 +270,44 @@ dialog::backdrop { background: #263f4d66; }
 #musicToggle[aria-checked="true"] .music-track::before {
   background: var(--cream);
   transform: translateX(18px);
+}
+
+/* Carta del 13 de diciembre */
+#letterEnvelope {
+  margin: 0 auto 22px;
+  color: var(--ink);
+  font: 500 .9rem/1.4 system-ui, sans-serif;
+}
+
+#letterEnvelope text {
+  text-anchor: middle;
+  fill: var(--ink);
+  font: 600 26px var(--script);
+}
+
+#letter {
+  margin: 18px 0 24px;
+  border-block: 1px solid #a8cadb;
+  color: var(--ink);
+  text-align: left;
+  font: 1.06rem/1.55 Georgia, serif;
+}
+
+#letter p { margin: 1em 0; }
+#letter p:first-child, #letter .letter-signature {
+  margin: .65em 0;
+  color: #44738d;
+  font: 600 1.75rem/1.2 var(--script);
+}
+
+#letter .letter-signature { text-align: right; }
+#letter img {
+  display: block;
+  width: 94%;
+  height: auto;
+  margin: 24px auto 28px;
+  padding: 10px 10px 32px;
+  background: white;
+  border: 1px solid #f4d5d0;
+  transform: rotate(-2deg);
 }

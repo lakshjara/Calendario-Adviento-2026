@@ -6,7 +6,7 @@ const isPreviewMode = new URLSearchParams(location.search).get("preview") === "1
 
 // Mensajes de las 12 sorpresas.
 const surprises = [
-  { title: "Para ti, mamá", text: "Quería hacerte algo diferente esta Navidad, algo que pudieras abrir poquito a poquito. Cada sorpresa es para recordarte lo mucho que te quiero." },
+  { title: "Una carta para mami", letter: true },
   { title: "Gracias, mamá", text: "Gracias por todas esas cosas que haces por mí, incluso las que a veces no noto. Eres increíble y espero que nunca lo olvides." },
   { title: "Un ratito juntas", text: "Vale por una tarde de café o chocolate caliente, platicando de todo y de nada." },
   { title: "Mi deseo para ti", text: "Deseo que siempre encuentres tiempo para ti, que te pasen cosas bonitas y que seas muy feliz." },
@@ -134,13 +134,55 @@ async function selectOpening(control, index) {
   openDoor(index);
 }
 
+// Reutiliza la ilustración y la animación sin mover el sobre de la portada.
+const letterEnvelope = document.getElementById("letterEnvelope");
+const letter = document.getElementById("letter");
+const drawing = document.querySelector("#openGift svg").cloneNode(true);
+// El degradado debe permanecer visible aunque se oculte la portada.
+drawing.querySelector("linearGradient").id = "letter-paper";
+drawing.querySelectorAll('[fill="url(#envelope-paper)"]').forEach(path => {
+  path.setAttribute("fill", "url(#letter-paper)");
+});
+drawing.querySelector("#winter-sprig").remove();
+drawing.querySelector("#paper-star").remove();
+const dedication = document.createElementNS("http://www.w3.org/2000/svg", "text");
+dedication.setAttribute("x", "170");
+dedication.setAttribute("y", "209");
+dedication.textContent = "Para mi mami";
+drawing.querySelector(".envelope").append(dedication);
+letterEnvelope.prepend(drawing);
+
+let letterTimeout;
+function revealLetter() {
+  clearTimeout(letterTimeout);
+  letterEnvelope.hidden = true;
+  letter.hidden = false;
+  modal.scrollTop = 0;
+  modal.focus({ preventScroll: true });
+}
+
+letterEnvelope.addEventListener("click", () => {
+  if (letterEnvelope.classList.contains("gift-opening")) return;
+  if (reducedMotion.matches) return revealLetter();
+  letterEnvelope.classList.add("gift-opening");
+  letterTimeout = setTimeout(revealLetter, 1900);
+});
+letterEnvelope.addEventListener("animationend", event => {
+  if (event.target === letterEnvelope && event.animationName === "screen-leave") revealLetter();
+});
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
-  document.getElementById("modalText").textContent = unlocked ? surprise.text : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
+  const hasLetter = unlocked && surprise.letter;
+  letterEnvelope.hidden = !hasLetter;
+  document.getElementById("modalOrnament").toggleAttribute("hidden", !!hasLetter);
+  const modalText = document.getElementById("modalText");
+  modalText.hidden = !!hasLetter;
+  modalText.textContent = unlocked ? (surprise.text || "") : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
   const ornament = document.querySelector("#modalOrnament use");
   const symbol = "#" + (unlocked ? controls[index].dataset.symbol : "love-heart");
   ornament.setAttribute("href", symbol);
@@ -157,11 +199,14 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
+  if (hasLetter) modal.scrollTop = 0;
 }
-document.getElementById("close").onclick = () => modal.close();
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
 modal.addEventListener("close", () => {
+  clearTimeout(letterTimeout);
+  letterEnvelope.classList.remove("gift-opening");
+  letter.hidden = true;
   if (!giftVideo.hidden) {
     giftVideo.pause();
     giftVideo.removeAttribute("src");
