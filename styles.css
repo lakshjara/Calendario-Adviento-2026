@@ -16,7 +16,27 @@
   --script: "Dancing Script", "Snell Roundhand", "Apple Chancery", "Segoe Script", cursive;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Evita selecciones al tocar o deslizar sin impedir copiar las dedicatorias. */
+:is(button, summary, .opening, .album-page, #scratchCanvas),
+:is(button, summary, .opening, .album-page) * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+:is(button, summary, [role="button"], [role="switch"]):is(:focus, :active):not(:focus-visible) {
+  outline: none;
+}
+
+:is(button, summary, [role="button"]):focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 
 body {
   margin: 0;
@@ -58,7 +78,6 @@ body {
   width: min(100%, 320px);
   margin: 0 auto 15px;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   padding: 0;
   border: 0;
   border-radius: 14px;
@@ -101,7 +120,7 @@ body {
 }
 
 .frame {
-  width: min(100%, 640px);
+  width: min(640px, 100% - 2 * max(env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)));
   margin: 0 auto;
   padding-bottom: max(18px, env(safe-area-inset-bottom));
   container-type: inline-size;
@@ -136,10 +155,9 @@ h1 span { display: block; margin-top: .075em; }
 .opening {
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 
-.opening:focus { outline: none; }
+.opening:focus-visible { outline: none; }
 .opening:focus-visible .opening-frame { stroke: var(--ink); }
 .window.locked .opening-face { fill: #f5d8a1; }
 .window:not(.locked) .opening-face { animation: window-glow 6s ease-in-out infinite alternate; }
@@ -193,7 +211,8 @@ footer { padding: 4% 9% 0; color: var(--blue); }
 /* Tarjetas de las sorpresas. */
 dialog {
   width: min(calc(100% - 32px), 410px);
-  max-height: 88svh;
+  max-height: min(88svh, 100svh - 2 * max(env(safe-area-inset-top, 0px), env(safe-area-inset-bottom, 0px)));
+  overscroll-behavior: contain;
   overflow: auto;
   padding: 28px clamp(18px, 6vw, 34px) 25px;
   border: 2px solid var(--pink);
@@ -231,7 +250,6 @@ dialog::backdrop { background: #263f4d66; }
 #musicToggle {
   position: relative;
   z-index: 6;
-  -webkit-tap-highlight-color: transparent;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -375,7 +393,6 @@ dialog::backdrop { background: #263f4d66; }
   border: 3px solid #97bed2;
   background: linear-gradient(90deg, #a8cadb 5px, #fff2d8 7px, var(--cream) 22px);
   touch-action: pan-y pinch-zoom;
-  user-select: none;
 }
 
 .album-page figure {
@@ -526,7 +543,6 @@ dialog::backdrop { background: #263f4d66; }
   cursor: pointer;
   perspective: 750px;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
   --heart: #44738d;
   --paper: #d5e8ed;
 }
@@ -579,7 +595,6 @@ dialog::backdrop { background: #263f4d66; }
   cursor: pointer;
   transform-origin: 50% 88%;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 #shakeGlobe svg { display: block; width: 100%; height: auto; }
 #globeMessage {
@@ -605,7 +620,6 @@ dialog::backdrop { background: #263f4d66; }
 #gift:has(#journey:not([hidden])) {
   padding: 18px 12px 24px;
   background: radial-gradient(#97bed239 .8px, transparent 1px) 0 0 / 13px 13px, var(--cream);
-  overscroll-behavior: contain;
 }
 #journey { color: var(--ink); }
 .travel-route { display: block; width: 91%; margin: 0 auto 22px; }
@@ -680,7 +694,6 @@ dialog::backdrop { background: #263f4d66; }
   background: transparent;
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 #flowerBed button:disabled { opacity: 1; cursor: default; }
 #flowerBed svg { display: block; width: min(100%, 118px); margin: auto; }
@@ -797,7 +810,6 @@ dialog::backdrop { background: #263f4d66; }
   box-shadow: inset 0 0 0 1px var(--cream);
   cursor: pointer;
   touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
 }
 #puzzleBoard button[aria-pressed="true"] {
   box-shadow: inset 0 0 0 4px #cd4e49, inset 0 0 0 6px var(--cream);

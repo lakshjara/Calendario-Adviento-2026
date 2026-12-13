@@ -39,7 +39,16 @@ function updateMusicButton() {
   document.getElementById("musicStatus").textContent = music.paused ? "Música desactivada" : "Música activada";
 }
 
+function videoPlaying() {
+  return !giftVideo.paused && !giftVideo.ended && !giftVideo.error;
+}
+
 function playMusic() {
+  // Evita que un cambio de pista coincida con el inicio del video.
+  if (videoPlaying()) {
+    resumeAfterVideo = true;
+    return;
+  }
   music.play().catch(updateMusicButton);
 }
 
@@ -77,7 +86,8 @@ giftVideo.addEventListener("play", () => {
 });
 
 function restoreMusic() {
-  if (!resumeAfterVideo) return;
+  // Una pausa puede llegar después de que el usuario ya reanudó el video.
+  if (!resumeAfterVideo || videoPlaying()) return;
   resumeAfterVideo = false;
   playMusic();
 }
