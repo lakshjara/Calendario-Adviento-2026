@@ -13,7 +13,7 @@ const surprises = [
   { title: "Cosas que amo de ti", hearts: true },
   { title: "Bola de nieve", globe: true },
   { title: "Mami & Laksh Photoshoot", voucher: "photoInvitation" },
-  { title: "Nuestros recuerdos", text: "Qué suerte la mía de tener tantos recuerdos contigo. Espero que nos queden muchísimos más por vivir juntas." },
+  { title: "Nuestro Eurotrip", journey: true },
   { title: "Un vale especial", text: "Vale por un plan juntas. Tú eliges el lugar y yo pongo la compañía." },
   { title: "Un día para ti", text: "Hoy acuérdate de consentirte un poquito. Te mereces recibir todo el amor que das." },
   { title: "Ya casi es Navidad", text: "Uno de mis regalos más grandes es tenerte en mi vida. Gracias por ser mi mamá." },
@@ -525,12 +525,59 @@ globeButton.addEventListener("click", async () => {
   }
 });
 
+// Diario del 20 de diciembre. Las postales 4 y 5 solo llevan fotografía.
+const journey = document.getElementById("journey");
+const travelCards = document.getElementById("travelCards");
+const memories = [
+  "Papitas de Bruselas.",
+  "En la montaña fría donde no llevábamos chamarra.",
+  "Muy felices en París.",
+  "",
+  "",
+  "Sin comentarios.",
+  "Happy con mis golden.",
+  "Pose de señora.",
+  "Bien bonita mi mamita.",
+  "En nuestro penthouse de Santiago de Compostela.",
+  "Dormida.",
+  "Gelato de Venezia.",
+  "Bien guapa.",
+  "En el celular, y ni ves bien."
+];
+
+function buildTravelDiary() {
+  if (travelCards.childElementCount) return;
+  memories.forEach((caption, index) => {
+    const number = String(index + 1).padStart(2, "0");
+    const card = document.createElement("figure");
+    const ticket = index % 3 === 1;
+    card.innerHTML = `
+      <img loading="lazy" decoding="async" src="assets/day-20/${number}.jpeg" alt="Fotografía ${index + 1} de Nuestro Eurotrip">
+      <svg class="travel-mark" viewBox="${ticket ? "0 0 100 46" : "0 0 86 56"}" aria-hidden="true">
+        <use href="${ticket ? "#trip-ticket" : "#trip-stamp"}"/>
+      </svg>`;
+    if (caption) {
+      const label = document.createElement("figcaption");
+      label.textContent = caption;
+      card.append(label);
+    }
+    if (index % 2 === 1 && index < memories.length - 1) {
+      card.insertAdjacentHTML("beforeend", '<svg class="travel-route" viewBox="0 0 300 54" aria-hidden="true"><use href="#trip-route"/></svg>');
+    }
+    travelCards.append(card);
+  });
+}
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  const hasJourney = unlocked && surprise.journey;
+  journey.hidden = !hasJourney;
+  document.getElementById("modalDay").hidden = Boolean(hasJourney);
+  if (hasJourney) buildTravelDiary();
   const hasGlobe = unlocked && surprise.globe;
   globe.hidden = !hasGlobe;
   if (hasGlobe) {
@@ -544,7 +591,7 @@ function openDoor(index) {
   const hasQuiz = unlocked && surprise.quiz;
   const hasHearts = unlocked && surprise.hearts;
   reasons.hidden = !hasHearts;
-  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe);
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;
