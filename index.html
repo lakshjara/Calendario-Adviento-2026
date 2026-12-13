@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf7ef">
 <title>Calendario de Adviento para mami</title>
-<link rel="stylesheet" href="styles.css?v=20261212.12">
+<link rel="stylesheet" href="styles.css?v=20261212.14">
 </head>
 <body>
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -330,7 +330,6 @@
     </g>
   </svg>
   <footer>
-    <p class="intro">Mami, quise prepararte algo especial para esta Navidad. Ojalá cada regalito te saque una sonrisa y te recuerde cuánto te amo.</p>
     <p class="signature">CON TODO MI AMOR, LAKSHMI</p>
   </footer>
   <p class="hint">Una sorpresa cada día, del 13 al 24 de diciembre.</p>
@@ -477,8 +476,86 @@
     <div id="heartGrid"></div>
     <p id="heartEnding" class="screen-entering" hidden>Y podría seguir encontrando razones toda la vida.</p>
   </section>
+  <section id="snowGlobe" hidden>
+    <button type="button" id="shakeGlobe" aria-label="Agitar la bola de nieve">
+      <svg viewBox="0 0 360 388" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <defs>
+          <radialGradient id="globeSky" cx=".49" cy=".44" r=".56">
+            <stop stop-color="#fff6e7" stop-opacity=".3"/>
+            <stop offset=".68" stop-color="#d5e8ed" stop-opacity=".72"/>
+            <stop offset=".91" stop-color="#97bed2" stop-opacity=".84"/>
+            <stop offset="1" stop-color="#609dbc"/>
+          </radialGradient>
+          <linearGradient id="globeFoot">
+            <stop stop-color="#203f55"/><stop offset=".22" stop-color="#44738d"/>
+            <stop offset=".55" stop-color="#2b5268"/><stop offset="1" stop-color="#19394e"/>
+          </linearGradient>
+          <linearGradient id="globeGold" x2="1" y2=".3">
+            <stop stop-color="#bb8844"/><stop offset=".36" stop-color="#fff2c5"/>
+            <stop offset=".7" stop-color="#eac47e"/><stop offset="1" stop-color="#b9813e"/>
+          </linearGradient>
+          <clipPath id="globeGlass"><circle cx="180" cy="171" r="163"/></clipPath>
+          <g id="globePine">
+            <path fill="#2b5268" d="M-3 0v-25h6V0Z"/>
+            <path fill="currentColor" d="M0-103Q-7-78-18-67l9-1q-8 16-18 23l13-2q-11 19-21 26 35 14 70 0-13-9-21-26l13 2Q16-55 9-68l9 1Q6-82 0-103Z"/>
+            <path fill="#fff" d="M0-103q-5 17-14 30l9-5 5 3 5-5 9 7Q4-88 0-103M-9-68q-4 9-13 18l12-5 6 3 9-6 16 7-10-13-9 3ZM-14-47q-6 11-15 21l15-6 7 3 9-6 9 4 5-3 12 7-14-19-9 5-9-2-6 3Z"/>
+            <g fill="#eac47e"><circle cx="-6" cy="-61" r="2"/><circle cx="10" cy="-38" r="2"/><circle cx="-14" cy="-25" r="2"/></g>
+          </g>
+          <path id="globeStar" d="M0-10Q1-1 7 0Q1 1 0 10Q-1 1-7 0Q-1-1 0-10"/>
+        </defs>
+        <circle cx="180" cy="171" r="166" fill="url(#globeSky)" stroke="#97bed2" stroke-width="2"/>
+        <g clip-path="url(#globeGlass)">
+          <path fill="#d5e8ed" d="M5 222Q70 187 180 239T355 215V346H5Z"/>
+          <use href="#globePine" transform="translate(52 246) scale(.99 1.27)" color="#609dbc"/>
+          <use href="#globePine" transform="translate(310 249) scale(1.1 1.43)" color="#609dbc"/>
+          <g id="globePhoto" opacity="0" transform="rotate(-4 180 176)">
+            <rect x="68" y="81" width="224" height="191" rx="3" fill="white" stroke="#d5e8ed"/>
+            <image href="assets/day-18/bola.jpeg" x="76" y="89" width="208" height="156" preserveAspectRatio="xMidYMid meet"/>
+            <use href="#love-heart" transform="translate(171 249) scale(.38)" fill="#cd4e49"/>
+          </g>
+          <path fill="#f5f7f5" d="M12 254Q80 230 147 270T350 243V341H12Z"/>
+          <use href="#globePine" transform="translate(68 279) scale(.76 .94)" color="#2b5268"/>
+          <use href="#globePine" transform="translate(296 270) scale(.83 1.04)" color="#2b5268"/>
+          <use href="#globePine" transform="translate(268 281) scale(.5 .6)" color="#44738d"/>
+          <path fill="#d5e8ed" d="M31 277Q79 251 139 276T319 253V341H31Z"/>
+          <path fill="#fff" d="M34 284Q100 260 168 281T326 269V341H34Z"/>
+          <g fill="#fff">
+            <use href="#globeStar" x="111" y="60"/><use href="#globeStar" x="251" y="48"/>
+            <use href="#globeStar" x="311" y="97"/><use href="#globeStar" x="44" y="168"/>
+            <circle cx="153" cy="46" r="2"/><circle cx="276" cy="61" r="2.5"/><circle cx="133" cy="72" r="2.5"/>
+          </g>
+          <g fill="url(#globeGold)"><use href="#globeStar" x="194" y="52"/><use href="#globeStar" x="53" y="110"/></g>
+          <g id="photoSparkles" fill="#fff2c5">
+            <use href="#globeStar" x="78" y="84"/>
+            <use href="#globeStar" x="217" y="74" fill="white"/>
+            <use href="#globeStar" x="290" y="123"/>
+            <use href="#globeStar" x="61" y="178" fill="white"/>
+            <use href="#globeStar" x="110" y="262"/>
+            <use href="#globeStar" x="282" y="232" fill="white"/>
+          </g>
+          <g id="globeFlakes" fill="#fff"></g>
+        </g>
+        <g fill="none" stroke="#fff" stroke-linecap="round">
+          <circle cx="180" cy="171" r="162" opacity=".63" stroke-width="3"/>
+          <path d="M38 128Q58 58 133 31" stroke-width="10" opacity=".69"/>
+          <path d="M147 27l16-3M327 182q-3 25-14 46" stroke-width="6" opacity=".8"/>
+          <path d="M286 65q40 41 42 94" stroke-width="3" opacity=".55"/>
+        </g>
+        <path fill="url(#globeFoot)" d="M79 302Q180 313 281 302L309 367Q180 388 51 367Z"/>
+        <g fill="none" stroke="url(#globeGold)" stroke-linecap="round">
+          <path d="M79 303Q180 316 281 303M51 367Q180 388 309 367" stroke-width="7"/>
+          <path d="M78 312Q180 324 282 312M57 359Q180 378 303 359" stroke-width="1.5"/>
+        </g>
+        <rect x="107" y="327" width="146" height="34" rx="9" fill="url(#globeGold)"/>
+        <rect x="111" y="331" width="138" height="26" rx="6" fill="none" stroke="#b9813e"/>
+        <text x="180" y="350" text-anchor="middle" fill="#2b5268" font-family="Georgia, serif" font-size="17">Navidad 2026</text>
+        <g fill="#eac47e"><use href="#globeStar" x="86" y="340"/><use href="#globeStar" x="274" y="340"/></g>
+      </svg>
+    </button>
+    <p id="globeMessage" role="status">Toca la esfera para descubrir su magia</p>
+  </section>
   <button class="action" id="done">Regresar al calendario</button>
 </dialog>
-<script src="script.js?v=20261212.12"></script>
+<script src="script.js?v=20261212.14"></script>
 </body>
 </html>

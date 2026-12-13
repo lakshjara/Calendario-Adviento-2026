@@ -11,7 +11,7 @@ const surprises = [
   { title: "Mommy & Me Date", voucher: true },
   { title: "Trivia", quiz: true },
   { title: "Cosas que amo de ti", hearts: true },
-  { title: "Una canción para ti", text: "Hoy quiero que escuches una de tus canciones favoritas y te acuerdes de todos los momentos bonitos que hemos vivido." },
+  { title: "Bola de nieve", globe: true },
   { title: "Un abrazo enorme", text: "Aunque no siempre estemos en el mismo lugar, quiero que sepas que siempre estás en mi corazón." },
   { title: "Nuestros recuerdos", text: "Qué suerte la mía de tener tantos recuerdos contigo. Espero que nos queden muchísimos más por vivir juntas." },
   { title: "Un vale especial", text: "Vale por un plan juntas. Tú eliges el lugar y yo pongo la compañía." },
@@ -442,19 +442,106 @@ heartMessages.forEach((message, index) => {
 });
 updateHearts();
 
+// Bola de nieve del 18 de diciembre.
+const globe = document.getElementById("snowGlobe");
+const globeButton = document.getElementById("shakeGlobe");
+const globeMessage = document.getElementById("globeMessage");
+const flakes = document.getElementById("globeFlakes");
+let snowFrame, lastAcceleration, motionRequested = false;
+let lastShake = -Infinity;
+
+const globeHint = globeMessage.textContent;
+function revealGlobeMessage() {
+  if (!modal.open || !globe.classList.contains("revealed")) return;
+  globeMessage.textContent = "Mi lugar favorito siempre será donde estés tú, mamita.";
+  globeMessage.classList.add("screen-entering");
+}
+document.getElementById("globePhoto").addEventListener("animationend", revealGlobeMessage);
+
+function shakeGlobe() {
+  if (!modal.open || globe.hidden) return;
+  lastShake = performance.now();
+  if (!globe.classList.contains("revealed")) {
+    globe.classList.add("revealed");
+    if (reducedMotion.matches) revealGlobeMessage();
+  }
+  if (!reducedMotion.matches) {
+    globeButton.getAnimations().forEach(animation => animation.cancel());
+    globeButton.animate(
+      [0, -5, 4, -2, 1, 0].map(angle => ({ transform: "rotate(" + angle + "deg)" })),
+      { duration: 680, easing: "ease-in-out" }
+    );
+  }
+
+  cancelAnimationFrame(snowFrame);
+  flakes.replaceChildren();
+  const particles = Array.from({ length: 92 }, () => {
+    const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    dot.setAttribute("r", 1 + Math.random() * 2.6);
+    dot.setAttribute("opacity", .53 + Math.random() * .47);
+    flakes.append(dot);
+    return {
+      dot, x: 17 + Math.random() * 326, y: Math.random() * 340,
+      speed: 38 + Math.random() * 68, drift: 7 + Math.random() * 27,
+      phase: Math.random() * Math.PI * 2
+    };
+  });
+  const start = performance.now();
+  function snowfall(now) {
+    const t = (now - start) / 1000;
+    for (const p of particles) {
+      const x = p.x + p.drift * Math.sin(p.phase + t * p.speed / 56);
+      const y = (p.y + t * p.speed) % 340;
+      p.dot.setAttribute("transform", "translate(" + x + " " + y + ")");
+    }
+    flakes.style.opacity = Math.min(1, Math.max(0, 8 - t));
+    if (t < 8 && !reducedMotion.matches) snowFrame = requestAnimationFrame(snowfall);
+  }
+  snowFrame = requestAnimationFrame(snowfall);
+}
+
+function detectShake(event) {
+  const a = event.accelerationIncludingGravity || event.acceleration;
+  if (!a || a.x == null || a.y == null || a.z == null) return;
+  const prev = lastAcceleration;
+  lastAcceleration = a;
+  if (prev && performance.now() - lastShake > 1100 &&
+      Math.hypot(a.x - prev.x, a.y - prev.y, a.z - prev.z) > 16) shakeGlobe();
+}
+
+globeButton.addEventListener("click", async () => {
+  shakeGlobe();
+  // Safari requiere un gesto directo para solicitar acceso al movimiento.
+  if (!motionRequested && typeof window.DeviceMotionEvent?.requestPermission === "function") {
+    motionRequested = true;
+    try {
+      await window.DeviceMotionEvent.requestPermission();
+    } catch {
+      // El toque sigue disponible sin permiso.
+    }
+  }
+});
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  const hasGlobe = unlocked && surprise.globe;
+  globe.hidden = !hasGlobe;
+  if (hasGlobe) {
+    document.getElementById("modalTitle").textContent = "Un poquito de magia navideña";
+    lastAcceleration = null;
+    window.addEventListener("devicemotion", detectShake);
+  }
   const hasLetter = unlocked && surprise.letter;
   const hasAlbum = unlocked && surprise.album;
   const hasVoucher = unlocked && surprise.voucher;
   const hasQuiz = unlocked && surprise.quiz;
   const hasHearts = unlocked && surprise.hearts;
   reasons.hidden = !hasHearts;
-  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts);
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;
@@ -499,6 +586,14 @@ function openDoor(index) {
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
 modal.addEventListener("close", () => {
+  if (!globe.hidden) {
+    globe.classList.remove("revealed");
+    globeMessage.classList.remove("screen-entering");
+    globeMessage.textContent = globeHint;
+    window.removeEventListener("devicemotion", detectShake);
+    cancelAnimationFrame(snowFrame);
+    flakes.replaceChildren();
+  }
   clearTimeout(letterTimeout);
   letterEnvelope.classList.remove("gift-opening");
   letter.hidden = true;

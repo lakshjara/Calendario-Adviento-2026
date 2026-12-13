@@ -178,7 +178,7 @@ footer { padding: 4% 9% 0; color: var(--blue); }
   font: 500 clamp(17px, 4.5cqw, 25px)/1.28 var(--script);
 }
 .signature {
-  margin: 3.6cqw 0 0;
+  margin: 0;
   font-size: clamp(11px, 2.6cqw, 16px);
   line-height: 1.2;
   letter-spacing: -.02em;
@@ -565,3 +565,38 @@ dialog::backdrop { background: #263f4d66; }
 @media (prefers-reduced-motion: no-preference) {
   .heart-front, .heart-back { transition: transform .55s ease-in-out; }
 }
+
+/* Bola de nieve del 18 de diciembre */
+#gift:has(#snowGlobe:not([hidden])) { padding: 10px 10px 18px; }
+#snowGlobe { margin: 8px auto 16px; }
+#shakeGlobe {
+  display: block;
+  width: min(100%, 48svh);
+  margin: auto;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  transform-origin: 50% 88%;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#shakeGlobe svg { display: block; width: 100%; height: auto; }
+#globeMessage {
+  margin: 10px auto 0;
+  max-width: 16em;
+  font: 600 1.42rem/1.18 var(--script);
+  text-wrap: balance;
+  color: var(--ink);
+}
+
+#snowGlobe.revealed #globePhoto { opacity: 1; }
+#photoSparkles use { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #snowGlobe.revealed #globePhoto { animation: reveal-photo 1.65s ease-in-out both; }
+  #snowGlobe.revealed #photoSparkles use { animation: photo-sparkle .85s ease-in-out .25s; }
+  #snowGlobe.revealed #photoSparkles use:nth-child(2n) { animation-delay: .55s; }
+  #snowGlobe.revealed #photoSparkles use:nth-child(3n) { animation-delay: .8s; }
+}
+@keyframes reveal-photo { from { opacity: 0; } to { opacity: 1; } }
+@keyframes photo-sparkle { 0%, 100% { opacity: 0; } 45% { opacity: 1; } }
