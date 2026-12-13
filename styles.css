@@ -500,3 +500,68 @@ dialog::backdrop { background: #263f4d66; }
   #quizPrompt { margin: 10px 0; }
   #quizAnswers { gap: 6px; }
 }
+
+/* Corazones del 17 de diciembre */
+#gift:has(#reasons:not([hidden])) { padding: 18px 12px 22px; }
+#reasons { margin-bottom: 18px; color: var(--ink); }
+.reasons-intro, #heartEnding {
+  margin: 10px auto;
+  max-width: 16em;
+  font: 600 1.42rem/1.2 var(--script);
+  text-wrap: balance;
+}
+#heartCount { margin: 14px 0; font: 600 .85rem system-ui, sans-serif; }
+#heartGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#heartGrid button {
+  display: grid;
+  grid-template-columns: 100%;
+  min-height: 125px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  perspective: 750px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  --heart: #44738d;
+  --paper: #d5e8ed;
+}
+#heartGrid button:nth-child(even) { --heart: #cd4e49; --paper: var(--pink); }
+.heart-front, .heart-back {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  border: 1px solid var(--paper);
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.heart-front {
+  background: #fff6e7;
+  outline: 1px dashed var(--paper);
+  outline-offset: -6px;
+  color: var(--cream);
+  font: 700 2rem var(--script);
+}
+.heart-front > * { grid-area: 1 / 1; }
+.heart-front svg { width: min(100%, 116px); fill: var(--heart); }
+.heart-front span { padding-bottom: 5px; }
+.heart-back {
+  padding: 14px 9px;
+  font: 1rem/1.3 Georgia, serif;
+  color: var(--ink);
+  background: var(--paper);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  transform: rotateY(180deg);
+}
+#heartGrid [aria-expanded="true"] .heart-front { transform: rotateY(-180deg); }
+#heartGrid [aria-expanded="true"] .heart-back { transform: rotateY(0); }
+#heartEnding { margin-top: 18px; color: #44738d; }
+@media (prefers-reduced-motion: no-preference) {
+  .heart-front, .heart-back { transition: transform .55s ease-in-out; }
+}

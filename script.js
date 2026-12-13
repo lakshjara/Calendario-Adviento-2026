@@ -10,7 +10,7 @@ const surprises = [
   { title: "Nuestro álbum de recuerdos", album: true },
   { title: "Mommy & Me Date", voucher: true },
   { title: "Trivia", quiz: true },
-  { title: "Algo dulce", text: "Hoy te mereces un antojito, un descanso y un momento solo para ti." },
+  { title: "Cosas que amo de ti", hearts: true },
   { title: "Una canción para ti", text: "Hoy quiero que escuches una de tus canciones favoritas y te acuerdes de todos los momentos bonitos que hemos vivido." },
   { title: "Un abrazo enorme", text: "Aunque no siempre estemos en el mismo lugar, quiero que sepas que siempre estás en mi corazón." },
   { title: "Nuestros recuerdos", text: "Qué suerte la mía de tener tantos recuerdos contigo. Espero que nos queden muchísimos más por vivir juntas." },
@@ -384,6 +384,64 @@ quizNext.onclick = () => {
   quizResult.focus({ preventScroll: true });
 };
 
+// Corazones del 17 de diciembre.
+const reasons = document.getElementById("reasons");
+const heartGrid = document.getElementById("heartGrid");
+const heartEnding = document.getElementById("heartEnding");
+const heartMessages = [
+  "La manera en la que te preocupas por mí y haces todo lo posible porque esté bien.",
+  "Que puedo contarte todo y platicar bien a gusto.",
+  "Eres una mujer muy alegre y me haces reír.",
+  "La manera en la que me consientes.",
+  "Tu enorme enorme mega grandísimo corazón.",
+  "Que siempre buscas lo mejor para mí.",
+  "Cómo haces que cualquier lugar se ilumine.",
+  "Que además de ser mi mami, eres mi compañera de aventuras."
+];
+const heartKey = storageKey + "-corazones";
+const discovered = new Set();
+try {
+  const saved = JSON.parse(localStorage.getItem(heartKey) || "[]");
+  if (Array.isArray(saved)) {
+    saved.forEach(i => {
+      if (Number.isInteger(i) && heartMessages[i]) discovered.add(i);
+    });
+  }
+} catch {}
+
+function updateHearts() {
+  document.getElementById("heartCount").textContent =
+    discovered.size + " de " + heartMessages.length + " corazones descubiertos";
+  heartEnding.hidden = discovered.size !== heartMessages.length;
+}
+
+heartMessages.forEach((message, index) => {
+  const card = document.createElement("button");
+  card.type = "button";
+  card.innerHTML = `<span class="heart-front" aria-hidden="true">
+    <svg viewBox="0 0 48 48"><use href="#love-heart"/></svg>
+    <span>${index + 1}</span>
+  </span><span class="heart-back"></span>`;
+  card.querySelector(".heart-back").textContent = message;
+  function turnCard(open) {
+    card.setAttribute("aria-expanded", String(open));
+    card.setAttribute("aria-label", "Corazón " + (index + 1) + (open ? ". " + message : ""));
+  }
+  turnCard(discovered.has(index));
+  card.onclick = () => {
+    turnCard(card.getAttribute("aria-expanded") !== "true");
+    if (discovered.has(index)) return;
+    discovered.add(index);
+    try { localStorage.setItem(heartKey, JSON.stringify([...discovered])); } catch {}
+    updateHearts();
+    if (!heartEnding.hidden) {
+      heartEnding.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "instant" : "smooth" });
+    }
+  };
+  heartGrid.append(card);
+});
+updateHearts();
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
@@ -394,6 +452,9 @@ function openDoor(index) {
   const hasAlbum = unlocked && surprise.album;
   const hasVoucher = unlocked && surprise.voucher;
   const hasQuiz = unlocked && surprise.quiz;
+  const hasHearts = unlocked && surprise.hearts;
+  reasons.hidden = !hasHearts;
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;
@@ -413,9 +474,9 @@ function openDoor(index) {
     showPage(0);
   }
   letterEnvelope.hidden = !hasLetter;
-  document.getElementById("modalOrnament").toggleAttribute("hidden", Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz));
+  document.getElementById("modalOrnament").toggleAttribute("hidden", customGift);
   const modalText = document.getElementById("modalText");
-  modalText.hidden = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz);
+  modalText.hidden = customGift;
   modalText.textContent = unlocked ? (surprise.text || "") : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
   const ornament = document.querySelector("#modalOrnament use");
   const symbol = "#" + (unlocked ? controls[index].dataset.symbol : "love-heart");
@@ -433,7 +494,7 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
-  if (hasLetter || hasAlbum || hasVoucher || hasQuiz) modal.scrollTop = 0;
+  if (customGift) modal.scrollTop = 0;
 }
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
