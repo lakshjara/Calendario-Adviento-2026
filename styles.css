@@ -29,11 +29,13 @@
   -webkit-touch-callout: none;
 }
 
-:is(button, summary, [role="button"], [role="switch"]):is(:focus, :active):not(:focus-visible) {
+/* El foco táctil puede persistir al abrir o cerrar un diálogo en iOS. */
+:is(button, summary, [role="button"], dialog, [tabindex]):focus:not(:focus-visible),
+.pointer-mode :is(button, summary, [role="button"], dialog, [tabindex]):is(:focus, :active) {
   outline: none;
 }
 
-:is(button, summary, [role="button"]):focus-visible {
+:root:not(.pointer-mode) :is(button, summary, [role="button"]):focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
@@ -85,10 +87,6 @@ body {
   cursor: pointer;
 }
 
-.gift-button:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
-}
 
 .welcome-gift { display: block; width: 100%; height: auto; }
 .envelope-flap { transform-origin: 50% 80px; }
@@ -157,8 +155,8 @@ h1 span { display: block; margin-top: .075em; }
   touch-action: manipulation;
 }
 
-.opening:focus-visible { outline: none; }
-.opening:focus-visible .opening-frame { stroke: var(--ink); }
+:root:not(.pointer-mode) .opening:focus-visible { outline: none; }
+:root:not(.pointer-mode) .opening:focus-visible .opening-frame { stroke: var(--ink); }
 .window.locked .opening-face { fill: #f5d8a1; }
 .window:not(.locked) .opening-face { animation: window-glow 6s ease-in-out infinite alternate; }
 .window:nth-child(even) .opening-face { animation-delay: -3s; }
@@ -230,7 +228,6 @@ dialog::backdrop { background: #263f4d66; }
 #modalVideo { display: block; width: 100%; max-height: 45svh; margin: 10px auto; }
 #modalPhoto { width: 100%; max-height: 250px; object-fit: contain; margin: 10px auto; border-radius: 4px; }
 .action { min-height: 44px; padding: 9px 18px; border: 0; border-radius: 24px; background: var(--ink); color: var(--cream); cursor: pointer; }
-.action:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
 
 /* Los copos solo están activos mientras se muestra el pueblo. */
 #advent[hidden] ~ .calendar-snow { display: none; }
@@ -758,7 +755,7 @@ dialog::backdrop { background: #263f4d66; }
 #scratchSecret p:last-child { font: 600 1.48rem/1.2 var(--script); color: #44738d; margin-top: 18px; }
 #scratchCanvas, .scratch-stars { position: absolute; inset: 0; width: 100%; height: 100%; }
 #scratchCanvas { cursor: crosshair; touch-action: none; -webkit-touch-callout: none; }
-#scratchCanvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
+:root:not(.pointer-mode) #scratchCanvas:focus-visible { outline: 3px solid var(--ink); outline-offset: -4px; }
 .scratch-stars { opacity: 0; pointer-events: none; }
 .scratched #scratchCanvas { opacity: 0; pointer-events: none; }
 .scratched .scratch-stars { opacity: 1; }

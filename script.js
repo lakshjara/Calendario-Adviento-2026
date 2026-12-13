@@ -24,6 +24,18 @@ const surprises = [
 const xlinkNamespace = "http://www.w3.org/1999/xlink";
 const controls = [...document.querySelectorAll("#calendar .opening")];
 const modal = document.getElementById("gift");
+const modalTitle = document.getElementById("modalTitle");
+
+// WebKit puede mantener :focus-visible tras un cambio de foco por JavaScript.
+function setPointerMode() {
+  document.documentElement.classList.add("pointer-mode");
+}
+document.addEventListener("pointerdown", setPointerMode, true);
+document.addEventListener("keydown", event => {
+  if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+    document.documentElement.classList.remove("pointer-mode");
+  }
+}, true);
 
 // Un solo reproductor conserva la posición al abrir y cerrar sorpresas.
 const playlist = ["music/01.mp3", "music/02.mp3", "music/03.mp3"];
@@ -133,7 +145,8 @@ const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 async function selectOpening(control, index) {
   if (isOpening || modal.open) return;
   selectedOpeningIndex = index;
-  if (available(index) && !reducedMotion.matches) {
+  const unlocked = available(index);
+  if (unlocked && !reducedMotion.matches) {
     isOpening = true;
     control.classList.add("opening-now");
     const leaf = control.querySelector(".opening-leaf");
@@ -221,7 +234,7 @@ function showPage(index) {
 }
 
 albumCover.addEventListener("click", () => {
-  document.getElementById("modalTitle").hidden = false;
+  modalTitle.hidden = false;
   album.classList.add("album-open");
   albumCover.disabled = true;
   albumPage.removeAttribute("aria-hidden");
@@ -471,7 +484,9 @@ const globe = document.getElementById("snowGlobe");
 const globeButton = document.getElementById("shakeGlobe");
 const globeMessage = document.getElementById("globeMessage");
 const flakes = document.getElementById("globeFlakes");
-let snowFrame, lastAcceleration, motionRequested = false;
+let snowFrame, lastAcceleration, motionTimeout;
+let motionSession = 0;
+let motionStarted = false;
 let lastShake = -Infinity;
 
 const globeHint = globeMessage.textContent;
@@ -524,27 +539,56 @@ function shakeGlobe() {
   snowFrame = requestAnimationFrame(snowfall);
 }
 
-function detectShake(event) {
-  const a = event.accelerationIncludingGravity || event.acceleration;
-  if (!a || a.x == null || a.y == null || a.z == null) return;
-  const prev = lastAcceleration;
-  lastAcceleration = a;
-  if (prev && performance.now() - lastShake > 1100 &&
-      Math.hypot(a.x - prev.x, a.y - prev.y, a.z - prev.z) > 16) shakeGlobe();
+// iOS exige solicitar el permiso al tocar directamente la esfera.
+async function requestGlobeMotion() {
+  const motion = window.DeviceMotionEvent;
+  if (!motion || !window.isSecureContext) return false;
+  if (typeof motion.requestPermission !== "function") return true;
+  try {
+    return await motion.requestPermission() === "granted";
+  } catch {
+    return false;
+  }
 }
 
-globeButton.addEventListener("click", async () => {
-  shakeGlobe();
-  // Safari requiere un gesto directo para solicitar acceso al movimiento.
-  if (!motionRequested && typeof window.DeviceMotionEvent?.requestPermission === "function") {
-    motionRequested = true;
-    try {
-      await window.DeviceMotionEvent.requestPermission();
-    } catch {
-      // El toque sigue disponible sin permiso.
-    }
+async function activateGlobe() {
+  if (globe.classList.contains("revealed")) return shakeGlobe();
+  if (motionStarted) return;
+  motionStarted = true;
+  const session = motionSession;
+  lastAcceleration = null;
+  lastShake = -Infinity;
+  const allowed = await requestGlobeMotion();
+  if (session !== motionSession || !modal.open || globe.hidden) return;
+  if (!allowed) return shakeGlobe();
+
+  window.addEventListener("devicemotion", detectShake);
+  // Si el navegador no entrega muestras, basta con el toque inicial.
+  motionTimeout = setTimeout(() => {
+    window.removeEventListener("devicemotion", detectShake);
+    shakeGlobe();
+  }, 1800);
+}
+
+function detectShake(event) {
+  const a = [event.accelerationIncludingGravity, event.acceleration].find(sample =>
+    sample && [sample.x, sample.y, sample.z].every(Number.isFinite)
+  );
+  if (!a) return;
+  const now = performance.now();
+  if (!lastAcceleration) {
+    clearTimeout(motionTimeout);
+  } else {
+    // Compara una ventana breve para detectar el vaivén incluso a alta frecuencia.
+    const prev = lastAcceleration;
+    if (now - prev.time < 350 && now - lastShake > 1100 &&
+        Math.hypot(a.x - prev.x, a.y - prev.y, a.z - prev.z) > 12) shakeGlobe();
+    if (now - prev.time < 70) return;
   }
-});
+  lastAcceleration = { x: a.x, y: a.y, z: a.z, time: now };
+}
+
+globeButton.addEventListener("click", activateGlobe);
 
 // Diario del 20 de diciembre. Las postales 4 y 5 solo llevan fotografía.
 const journey = document.getElementById("journey");
@@ -911,7 +955,7 @@ function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
-  document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  modalTitle.textContent = unlocked ? surprise.title : "Aún no, mamá";
   const hasFinale = unlocked && surprise.video;
   finale.hidden = !hasFinale;
   if (hasFinale) {
@@ -929,13 +973,18 @@ function openDoor(index) {
   const hasJourney = unlocked && surprise.journey;
   journey.hidden = !hasJourney;
   document.getElementById("modalDay").hidden = Boolean(hasJourney);
-  if (hasJourney) buildTravelDiary();
+  // Evita que showModal enfoque el botón situado después de la última postal.
+  modalTitle.toggleAttribute("autofocus", Boolean(hasJourney));
+  if (hasJourney) {
+    modalTitle.tabIndex = -1;
+    buildTravelDiary();
+  } else {
+    modalTitle.removeAttribute("tabindex");
+  }
   const hasGlobe = unlocked && surprise.globe;
   globe.hidden = !hasGlobe;
   if (hasGlobe) {
-    document.getElementById("modalTitle").textContent = "Un poquito de magia navideña";
-    lastAcceleration = null;
-    window.addEventListener("devicemotion", detectShake);
+    modalTitle.textContent = "Un poquito de magia navideña";
   }
   const hasLetter = unlocked && surprise.letter;
   const hasAlbum = unlocked && surprise.album;
@@ -959,7 +1008,7 @@ function openDoor(index) {
     }
     prepareVoucher(activeTicket);
   }
-  document.getElementById("modalTitle").hidden = Boolean(hasAlbum || hasVoucher);
+  modalTitle.hidden = Boolean(hasAlbum || hasVoucher);
   album.hidden = !hasAlbum;
   if (hasAlbum) {
     album.classList.remove("album-open");
@@ -987,6 +1036,12 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
+  if (hasJourney) {
+    modalTitle.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (modal.open && !journey.hidden && document.activeElement === modalTitle) modal.scrollTop = 0;
+    });
+  }
   if (hasScratch) resetScratch();
   if (customGift) modal.scrollTop = 0;
 }
@@ -997,6 +1052,9 @@ modal.addEventListener("close", () => {
     globe.classList.remove("revealed");
     globeMessage.classList.remove("screen-entering");
     globeMessage.textContent = globeHint;
+    motionSession++;
+    motionStarted = false;
+    clearTimeout(motionTimeout);
     window.removeEventListener("devicemotion", detectShake);
     cancelAnimationFrame(snowFrame);
     flakes.replaceChildren();
