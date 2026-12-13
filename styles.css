@@ -813,3 +813,49 @@ dialog::backdrop { background: #263f4d66; }
   #puzzleMessage { animation: screen-enter .45s ease-out both; }
   #puzzleMessage svg { animation: quiz-cheer .8s ease-out both; }
 }
+
+/* Cierre del 24 de diciembre */
+#gift:has(#finale:not([hidden])) { padding: 14px 16px 22px; }
+#finale { color: var(--ink); }
+.finale-crest { display: block; width: 94%; margin: -4px auto 8px; }
+.finale-frame {
+  border: 1px solid #77a9be;
+  border-radius: 16px;
+  padding: 5px;
+  background: #fff6e7;
+  outline: 1px solid #f4d5d0;
+  outline-offset: 3px;
+}
+#finale #modalVideo {
+  margin: 0;
+  height: auto;
+  max-height: 55svh;
+  object-fit: contain;
+  border-radius: 11px;
+  background: #2b5268;
+}
+#finale #modalVideo:fullscreen { max-height: none; border-radius: 0; }
+#videoPending {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 300 / 168;
+  border-radius: 11px;
+  background: radial-gradient(ellipse, #f5f7f5, #d5e8ed 65%, #a8cadb);
+}
+#videoPending svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+#videoPending p {
+  margin: 0;
+  width: 78%;
+  text-wrap: balance;
+  font: 600 clamp(1.18rem, 5.7vw, 1.55rem)/1.16 var(--script);
+}
+.finale-note { margin: 22px auto 16px; font: 1.05rem/1.4 Georgia, serif; text-wrap: pretty; }
+.finale-note p { margin: 12px 0; }
+.finale-note p:last-child { font: 700 1.85rem/1.2 var(--script); color: #44738d; }
+@media (prefers-reduced-motion: no-preference) {
+  #finale { animation: screen-enter .55s ease-out both; }
+  #videoPending use[href="#paper-star"] { animation: finale-shine 2s ease-in-out infinite alternate; }
+  #videoPending use:nth-child(even) { animation-delay: -1.4s; }
+}
+@keyframes finale-shine { from { opacity: .28; } to { opacity: 1; } }

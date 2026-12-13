@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fcf7ef">
 <title>Calendario de Adviento para mami</title>
-<link rel="stylesheet" href="styles.css?v=20261212.23">
+<link rel="stylesheet" href="styles.css?v=20261212.24">
 </head>
 <body>
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -349,7 +349,43 @@
   <svg xmlns:xlink="http://www.w3.org/1999/xlink" id="modalOrnament" fill="none" stroke="#45604b" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 48 48" aria-hidden="true"><use href="#love-heart" xlink:href="#love-heart"/></svg>
   <p id="modalDay"></p><h2 id="modalTitle"></h2>
   <img id="modalPhoto" alt="Foto de la sorpresa" hidden>
-  <video id="modalVideo" controls playsinline hidden></video>
+  <section id="finale" aria-labelledby="modalTitle" hidden>
+    <svg class="finale-crest" viewBox="0 0 300 52" aria-hidden="true">
+      <path d="M8 28h42m200 0h42" stroke="#a8cadb" stroke-linecap="round"/>
+      <use href="#snowflake" transform="translate(51 12) scale(.8)"/>
+      <use href="#snowflake" transform="translate(217 12) scale(.8)"/>
+      <use href="#winter-sprig" transform="translate(133 31) scale(.72) rotate(-10)"/>
+      <use href="#winter-sprig" transform="translate(167 31) scale(-.72 .72) rotate(-10)"/>
+      <use href="#love-heart" transform="translate(136 16) scale(.58)" fill="#cd4e49"/>
+      <path fill="#609dbc" d="M150 1q1 7 6 8-5 1-6 8-1-7-6-8 5-1 6-8Z"/>
+    </svg>
+    <div class="finale-frame">
+      <div id="videoPending">
+        <svg viewBox="0 0 300 168" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+          <use href="#snowflake" transform="translate(10 8) scale(.86)"/>
+          <use href="#snowflake" transform="translate(255 125) scale(.86)"/>
+          <use href="#snowflake" transform="translate(261 12) scale(.62)"/>
+          <use href="#snowflake" transform="translate(15 131) scale(.62)"/>
+          <g fill="#fff6e7">
+            <path d="M150 10l4 10 11 1-9 7 3 11-9-6-9 6 3-11-9-7 11-1Z"/>
+            <use href="#paper-star" x="114" y="29"/><use href="#paper-star" x="186" y="29"/>
+            <use href="#paper-star" x="77" y="133"/><use href="#paper-star" x="226" y="46"/>
+            <use href="#paper-star" x="62" y="46"/><use href="#paper-star" x="240" y="128"/>
+          </g>
+          <path fill="none" stroke="#77a9be" d="M104 141h33m26 0h33"/>
+          <use href="#love-heart" transform="translate(140 131) scale(.42)" fill="#cd4e49"/>
+        </svg>
+        <p>Una última sorpresa está por llegar...</p>
+      </div>
+      <video id="modalVideo" controls playsinline preload="metadata" aria-label="Feliz Navidad, mamita" hidden></video>
+    </div>
+    <div class="finale-note">
+      <p>Espero que hayas disfrutado estas doce sorpresas tanto como yo disfruté prepararlas para ti.</p>
+      <p>Gracias por ser mi mami y mi compañera de vida.</p>
+      <p>Feliz Navidad, mamita. Te amo mil.</p>
+      <p>Con amor, Laksh.</p>
+    </div>
+  </section>
   <p id="modalText"></p>
   <button id="letterEnvelope" class="gift-button" type="button" aria-label="Para mi mami. Abrir carta" aria-controls="letter" hidden>
     <span>Toca el sobre para abrir la carta</span>
@@ -701,6 +737,6 @@
   </section>
   <button class="action" id="done">Regresar al calendario</button>
 </dialog>
-<script src="script.js?v=20261212.23"></script>
+<script src="script.js?v=20261212.24"></script>
 </body>
 </html>

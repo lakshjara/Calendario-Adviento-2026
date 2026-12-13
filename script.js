@@ -17,7 +17,7 @@ const surprises = [
   { title: "Todo lo que has sembrado en mí", garden: true },
   { title: "Raspa y descubre", scratch: true },
   { title: "Rompecabezas", puzzle: true },
-  { title: "Feliz Navidad, mamá", text: "Te amo muchísimo. Gracias por ser mi hogar, por cuidarme, por escucharme y por siempre estar conmigo. Ojalá podamos seguir compartiendo muchas Navidades juntas." }
+  { title: "Feliz Navidad, mamita", video: "assets/day-24/navidad.mp4" }
 ];
 // para agregar fotos: photo: "fotos/recuerdo.jpg" dentro de una sorpresa
 
@@ -55,8 +55,19 @@ musicToggle.addEventListener("click", () => {
   else music.pause();
 });
 
-// Para incluir un video, agrega video: "videos/recuerdo.mp4" a la sorpresa.
+// Cierre del 24 de diciembre. El marco permanece visible aunque falte el archivo.
+const finale = document.getElementById("finale");
+const videoPending = document.getElementById("videoPending");
 const giftVideo = document.getElementById("modalVideo");
+function showFinalVideo(ready) {
+  giftVideo.hidden = !ready;
+  videoPending.hidden = ready;
+}
+giftVideo.addEventListener("loadedmetadata", () => {
+  showFinalVideo(giftVideo.videoWidth > 0 && giftVideo.videoHeight > 0);
+});
+giftVideo.addEventListener("error", () => showFinalVideo(false));
+
 let resumeAfterVideo = false;
 giftVideo.addEventListener("play", () => {
   if (!music.paused) {
@@ -891,6 +902,12 @@ function openDoor(index) {
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  const hasFinale = unlocked && surprise.video;
+  finale.hidden = !hasFinale;
+  if (hasFinale) {
+    showFinalVideo(false);
+    giftVideo.src = surprise.video;
+  }
   const hasPuzzle = unlocked && surprise.puzzle;
   puzzle.hidden = !hasPuzzle;
   if (hasPuzzle) shufflePuzzle();
@@ -916,7 +933,7 @@ function openDoor(index) {
   const hasQuiz = unlocked && surprise.quiz;
   const hasHearts = unlocked && surprise.hearts;
   reasons.hidden = !hasHearts;
-  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden || hasScratch || hasPuzzle);
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden || hasScratch || hasPuzzle || hasFinale);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;
@@ -954,8 +971,6 @@ function openDoor(index) {
   photo.hidden = !(unlocked && surprise.photo);
   if (!photo.hidden) photo.src = surprise.photo;
   else photo.removeAttribute("src");
-  giftVideo.hidden = !(unlocked && surprise.video);
-  if (!giftVideo.hidden) giftVideo.src = surprise.video;
   if (unlocked && !openedSurpriseIndexes.includes(index)) {
     openedSurpriseIndexes.push(index);
     try { localStorage.setItem(storageKey, JSON.stringify(openedSurpriseIndexes)); } catch {}
@@ -979,7 +994,7 @@ modal.addEventListener("close", () => {
   clearTimeout(letterTimeout);
   letterEnvelope.classList.remove("gift-opening");
   letter.hidden = true;
-  if (!giftVideo.hidden) {
+  if (giftVideo.hasAttribute("src")) {
     giftVideo.pause();
     giftVideo.removeAttribute("src");
     giftVideo.load();
