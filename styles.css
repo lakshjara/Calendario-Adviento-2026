@@ -440,3 +440,63 @@ dialog::backdrop { background: #263f4d66; }
   from { opacity: 0; transform: perspective(850px) rotateX(-35deg) scaleY(.65); }
   to { opacity: 1; transform: perspective(850px) rotateX(0) scaleY(1); }
 }
+
+/* Juego del 16 de diciembre */
+#quiz { margin: 12px auto; color: var(--ink); }
+.quiz-holly { display: block; width: 146px; margin: 0 auto 14px; }
+#quiz:has(#quizRound:not([hidden])) .quiz-holly { display: none; }
+#quiz .action { background: #44738d; min-width: 174px; }
+#quizCount { font: 600 .83rem system-ui, sans-serif; margin: 0 0 7px; }
+.quiz-track { height: 6px; border-radius: 6px; background: #d5e8ed; }
+#quizBar { height: 100%; background: var(--blue); border-radius: inherit; }
+#quizPrompt { margin: 16px 0; font: 400 1.2rem/1.25 Georgia, serif; }
+#quizPrompt:focus, #quizResult:focus { outline: none; }
+#quizAnswers { display: grid; gap: 9px; }
+#quizAnswers button {
+  min-height: 49px;
+  padding: 10px;
+  border: 1px solid #97bed2;
+  border-radius: 15px;
+  background: #f5f7f5;
+  font: 500 1rem/1.25 system-ui, sans-serif;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+#quizAnswers button:disabled { opacity: 1; cursor: default; -webkit-text-fill-color: currentColor; }
+#quizAnswers .right { background: #d5e8ed; border-color: #44738d; font-weight: 700; }
+#quizAnswers .wrong { background: var(--pink); border-color: #cd4e49; }
+#quizFeedback { margin: 12px 0; font: 1rem/1.35 Georgia, serif; }
+#quizFeedback strong, #quizScore { display: block; font: 700 1.8rem/1.3 var(--script); }
+#quizResult p { font: 1.16rem/1.4 Georgia, serif; margin: 12px 0 20px; }
+#quizFeedback.celebrate strong::before, #quizFeedback.celebrate strong::after {
+  content: "";
+  display: inline-block;
+  width: 13px;
+  height: 17px;
+  margin: 0 10px;
+  background: #cd4e49;
+  clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #quizBar { transition: width .3s ease-out; }
+  #quizFeedback.celebrate strong { animation: quiz-cheer .55s ease-out; }
+  #quizResult { animation: screen-enter .36s ease-out; }
+}
+@keyframes quiz-cheer {
+  from { opacity: 0; transform: scale(.84); }
+  60% { transform: scale(1.06); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Deja sitio para la explicación y ambos botones en pantallas bajas. */
+@media (max-height: 720px) {
+  #gift:has(#quiz:not([hidden]) #quizRound:not([hidden])) {
+    padding-block: 14px;
+  }
+  #gift:has(#quiz:not([hidden]) #quizRound:not([hidden])) #modalTitle {
+    font-size: 1.32rem;
+  }
+  #quizPrompt { margin: 10px 0; }
+  #quizAnswers { gap: 6px; }
+}

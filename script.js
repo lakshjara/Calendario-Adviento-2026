@@ -9,7 +9,7 @@ const surprises = [
   { title: "Una carta para mami", letter: true },
   { title: "Nuestro álbum de recuerdos", album: true },
   { title: "Mommy & Me Date", voucher: true },
-  { title: "Mi deseo para ti", text: "Deseo que siempre encuentres tiempo para ti, que te pasen cosas bonitas y que seas muy feliz." },
+  { title: "Trivia", quiz: true },
   { title: "Algo dulce", text: "Hoy te mereces un antojito, un descanso y un momento solo para ti." },
   { title: "Una canción para ti", text: "Hoy quiero que escuches una de tus canciones favoritas y te acuerdes de todos los momentos bonitos que hemos vivido." },
   { title: "Un abrazo enorme", text: "Aunque no siempre estemos en el mismo lugar, quiero que sepas que siempre estás en mi corazón." },
@@ -293,6 +293,97 @@ saveVoucher.onclick = async () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 };
 
+// Juego del 16 de diciembre. La puntuación solo dura una partida.
+const questions = [
+  { prompt: "¿Con qué duermo en la noche?", options: ["Manti", "Elefanti", "Calentador"], correct: 1 },
+  { prompt: "¿Qué es lo que más me pides cuando tienes antojo?", options: ["Pastel de zanahoria", "Cheesecake", "Papitas"], correct: 0 },
+  { prompt: "¿Qué es lo primero que digo cuando tengo chisme?", options: ["¿Qué crees?", "Adivina qué", "Tengo chisme"], correct: 1 },
+  { prompt: "¿A qué edad aprendí a abrir botellas?", options: ["5 años", "1 año", "11 años"], correct: 1 },
+  { prompt: "¿Qué le copiaste a la abuelita?", options: ["Tener gusguera en la casa", "Bañarse un día sí y un día no", "Platicar con los vecinos"], correct: 1 },
+  { prompt: "¿Cuál fue nuestro primer país europeo?", options: ["Francia", "España", "Italia"], correct: 2 },
+  { prompt: "¿Qué ha sido lo más extremo que hemos hecho juntas?", options: ["Aventarnos de paracaídas", "Ir a la Pere", "Perdernos en la carretera"], correct: 1 },
+  { prompt: "Si pudiera elegir a mi mami otra vez, ¿a quién elegiría?", options: ["A ti.", "A ti, en todas mis vidas.", "Todas las anteriores."], acceptAll: true }
+];
+const quiz = document.getElementById("quiz");
+const quizStart = document.getElementById("quizStart");
+const quizRound = document.getElementById("quizRound");
+const quizPrompt = document.getElementById("quizPrompt");
+const quizAnswers = document.getElementById("quizAnswers");
+const quizFeedback = document.getElementById("quizFeedback");
+const quizNext = document.getElementById("quizNext");
+const quizResult = document.getElementById("quizResult");
+let questionIndex, score;
+
+function showQuestion() {
+  const question = questions[questionIndex];
+  quizNext.hidden = true;
+  quizFeedback.hidden = true;
+  quizFeedback.replaceChildren();
+  document.getElementById("quizCount").textContent = "Pregunta " + (questionIndex + 1) + " de " + questions.length;
+  document.getElementById("quizBar").style.width = (questionIndex + 1) / questions.length * 100 + "%";
+  quizPrompt.textContent = question.prompt;
+  quizAnswers.replaceChildren();
+  question.options.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = option;
+    button.onclick = () => answerQuestion(index);
+    quizAnswers.append(button);
+  });
+  modal.scrollTop = 0;
+  quizPrompt.focus({ preventScroll: true });
+}
+
+function answerQuestion(index) {
+  if (!quizNext.hidden) return;
+  const question = questions[questionIndex];
+  const correct = question.acceptAll || index === question.correct;
+  for (const button of quizAnswers.children) button.disabled = true;
+  quizAnswers.children[index].className = correct ? "right" : "wrong";
+  const message = document.createElement("strong");
+  message.textContent = correct ? "¡Correcto!" : "¡Casi, mami!";
+  quizFeedback.append(message);
+  if (correct) {
+    score++;
+  } else {
+    quizAnswers.children[question.correct].className = "right";
+    quizFeedback.append("Respuesta correcta: " + question.options[question.correct]);
+  }
+  if (question.acceptAll) {
+    quizFeedback.append("No importa cuántas vidas existan, en todas volvería a elegirte a ti, mami.");
+  }
+  quizFeedback.classList.toggle("celebrate", correct);
+  quizFeedback.hidden = false;
+  quizNext.textContent = questionIndex === questions.length - 1 ? "Ver resultado" : "Siguiente pregunta";
+  quizNext.hidden = false;
+  quizNext.focus({ preventScroll: true });
+  if (quizNext.getBoundingClientRect().bottom > modal.getBoundingClientRect().bottom) {
+    modal.scrollTop = modal.scrollHeight;
+  }
+}
+
+quizStart.onclick = () => {
+  score = 0;
+  questionIndex = 0;
+  quizStart.hidden = true;
+  quizResult.hidden = true;
+  quizRound.hidden = false;
+  showQuestion();
+};
+
+quizNext.onclick = () => {
+  if (quizNext.hidden || quizRound.hidden) return;
+  questionIndex++;
+  if (questionIndex < questions.length) return showQuestion();
+  quizRound.hidden = true;
+  quizResult.hidden = false;
+  document.getElementById("quizScore").textContent = score + " de " + questions.length + " aciertos";
+  quizStart.textContent = "Volver a jugar";
+  quizStart.hidden = false;
+  modal.scrollTop = 0;
+  quizResult.focus({ preventScroll: true });
+};
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
@@ -302,6 +393,14 @@ function openDoor(index) {
   const hasLetter = unlocked && surprise.letter;
   const hasAlbum = unlocked && surprise.album;
   const hasVoucher = unlocked && surprise.voucher;
+  const hasQuiz = unlocked && surprise.quiz;
+  quiz.hidden = !hasQuiz;
+  if (hasQuiz) {
+    quizRound.hidden = true;
+    quizResult.hidden = true;
+    quizStart.textContent = "Comenzar";
+    quizStart.hidden = false;
+  }
   voucher.hidden = !hasVoucher;
   if (hasVoucher) prepareVoucher();
   document.getElementById("modalTitle").hidden = Boolean(hasAlbum || hasVoucher);
@@ -314,9 +413,9 @@ function openDoor(index) {
     showPage(0);
   }
   letterEnvelope.hidden = !hasLetter;
-  document.getElementById("modalOrnament").toggleAttribute("hidden", Boolean(hasLetter || hasAlbum || hasVoucher));
+  document.getElementById("modalOrnament").toggleAttribute("hidden", Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz));
   const modalText = document.getElementById("modalText");
-  modalText.hidden = Boolean(hasLetter || hasAlbum || hasVoucher);
+  modalText.hidden = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz);
   modalText.textContent = unlocked ? (surprise.text || "") : (controls[index].classList.contains("entrance") ? "Esta puerta" : "Esta ventanita") + " guarda algo especial para ti. Podrás abrirla el " + (firstDayOfDecember + index) + " de diciembre.";
   const ornament = document.querySelector("#modalOrnament use");
   const symbol = "#" + (unlocked ? controls[index].dataset.symbol : "love-heart");
@@ -334,7 +433,7 @@ function openDoor(index) {
     updateCalendar();
   }
   modal.showModal();
-  if (hasLetter || hasAlbum || hasVoucher) modal.scrollTop = 0;
+  if (hasLetter || hasAlbum || hasVoucher || hasQuiz) modal.scrollTop = 0;
 }
 document.getElementById("done").onclick = () => modal.close();
 modal.addEventListener("click", event => { if (event.target === modal) modal.close(); });
