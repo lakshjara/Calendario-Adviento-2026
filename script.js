@@ -14,7 +14,7 @@ const surprises = [
   { title: "Bola de nieve", globe: true },
   { title: "Mami & Laksh Photoshoot", voucher: "photoInvitation" },
   { title: "Nuestro Eurotrip", journey: true },
-  { title: "Un vale especial", text: "Vale por un plan juntas. Tú eliges el lugar y yo pongo la compañía." },
+  { title: "Todo lo que has sembrado en mí", garden: true },
   { title: "Un día para ti", text: "Hoy acuérdate de consentirte un poquito. Te mereces recibir todo el amor que das." },
   { title: "Ya casi es Navidad", text: "Uno de mis regalos más grandes es tenerte en mi vida. Gracias por ser mi mamá." },
   { title: "Feliz Navidad, mamá", text: "Te amo muchísimo. Gracias por ser mi hogar, por cuidarme, por escucharme y por siempre estar conmigo. Ojalá podamos seguir compartiendo muchas Navidades juntas." }
@@ -568,12 +568,124 @@ function buildTravelDiary() {
   });
 }
 
+// Jardín del 21 de diciembre. Cada variedad tiene su propio pétalo y capullo.
+const garden = document.getElementById("garden");
+const flowerBed = document.getElementById("flowerBed");
+const gardenEnding = document.getElementById("gardenEnding");
+const gardenKey = storageKey + "-flores";
+const flowers = [
+  {
+    name: "Anémona azul", message: "A tener un corazón noble y ayudar a los demás.",
+    light: "#b7daee", dark: "#5b97b8", count: 7, petal: "M0 3C-26-18-13-40 0-35C13-40 26-18 0 3Z"
+  },
+  {
+    name: "Cosmos rosa", message: "A encontrar la felicidad en las pequeñas cosas, disfrutar la vida y conocer el mundo.",
+    light: "#f4c4c6", dark: "#d88088", count: 8, petal: "M0 4Q-17-21-12-34L-6-32 0-37 6-32 12-34Q17-21 0 4Z"
+  },
+  {
+    name: "Margarita amarilla", message: "A tener fe y confiar en Dios.",
+    light: "#ffe5a1", dark: "#e5ad48", count: 14, petal: "M0 1C-11-13-8-36 0-38C8-36 11-13 0 1Z"
+  },
+  {
+    name: "Flor de cerezo", message: "A esforzarme por lo que quiero.",
+    light: "#f9d7d3", dark: "#df9198", count: 5, petal: "M0 4C-21-3-26-37-7-37L0-30 7-37C26-37 21-3 0 4Z"
+  },
+  {
+    name: "Aciano azul", message: "A trabajar en mí y no perder mi esencia.",
+    light: "#a4c9df", dark: "#5489ab", count: 10, petal: "M0 3Q-4-17-12-32L-5-29 0-39 5-29 12-32Q4-17 0 3Z"
+  },
+  {
+    name: "Dalia dorada", message: "A ser muy muy compasiva.",
+    light: "#f9d59a", dark: "#d79055", count: 11, petal: "M0 2Q-18-15 0-39Q18-15 0 2Z"
+  }
+];
+
+function drawFlower(flower, index) {
+  const { light, dark, count, petal } = flower;
+  const petals = Array.from({ length: count }, (_, i) => `
+    <g transform="rotate(${360 * i / count})">
+      <path d="${petal}" fill="${light}" stroke="${dark}" stroke-width=".85"/>
+      <path d="M0-4Q-4-16 0-27Q3-15 0-4" fill="${dark}" opacity=".55"/>
+      <path d="M3-12Q5-17 4-23" fill="none" stroke="#fff" opacity=".65"/>
+    </g>`).join("");
+  const bend = index % 2 ? -1 : 1;
+  return `<svg viewBox="0 0 120 132" aria-hidden="true">
+    <g transform="translate(60 44) scale(${bend} 1)" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M0 3C-13 35 14 60 0 82" stroke="#658568" stroke-width="3" fill="none"/>
+      <path d="M4 63Q-31 67-42 32Q-8 31 4 63" fill="#91b397"/>
+      <path d="M2 51Q4 24 39 20Q34 49 2 51" fill="#aec6a0"/>
+      <path d="M3 63Q-12 48-33 39M2 51Q15 35 32 26M-15 49l-4-10M-9 53l-13-1M16 37l10-1" stroke="#658568" stroke-width="1.4" fill="none"/>
+      <g class="bud" transform="scale(${.87 + index % 3 * .07} ${1.04 - index % 3 * .09})">
+        <path d="M0 21C-33 12-21-19 0-31C21-19 33 12 0 21Z" fill="${light}" stroke="${dark}"/>
+        <path d="M0 21Q-24 10-18-18Q-3-9 1 8Q4-10 18-18Q23 9 0 21" fill="${dark}" opacity=".8"/>
+        <path d="M-4 12Q-15 2-14-10M5 10Q14 3 14-7M-7-14L-2-23" stroke="#fff6e7" stroke-width="1.6" fill="none"/>
+        <path d="M0 24Q-18 19-23 3Q-8 7-2 15L0 6 4 16Q11 7 22 5Q17 21 0 24" fill="#799e79"/>
+      </g>
+      <g class="bloom">
+        ${petals}
+        ${index === 5 ? '<g transform="rotate(16) scale(.67)">' + petals + '</g>' : ''}
+        <circle r="10" fill="#e7b65d" stroke="#bc784f"/>
+        <path d="M-5 0h.1M0-5h.1M5-1h.1M1 5h.1" stroke="#fff2c5" stroke-width="3"/>
+        <circle r="2.5" fill="#bc784f"/>
+      </g>
+    </g>
+  </svg>`;
+}
+
+function updateGarden() {
+  const count = flowerBed.querySelectorAll("button:disabled").length;
+  document.getElementById("flowerCount").textContent = count + " de " + flowers.length + " flores descubiertas";
+  gardenEnding.hidden = count !== flowers.length;
+}
+
+function buildGarden() {
+  if (flowerBed.childElementCount) return;
+  let saved = [];
+  try {
+    const data = JSON.parse(localStorage.getItem(gardenKey));
+    if (Array.isArray(data)) saved = data;
+  } catch {}
+  flowers.forEach((flower, index) => {
+    const plant = document.createElement("div");
+    const button = document.createElement("button");
+    const message = document.createElement("p");
+    button.type = "button";
+    button.innerHTML = drawFlower(flower, index);
+    button.disabled = saved.includes(index);
+    button.setAttribute("aria-label", flower.name);
+    message.textContent = flower.message;
+    message.hidden = !button.disabled;
+    message.setAttribute("aria-live", "polite");
+    plant.append(button, message);
+    flowerBed.append(plant);
+    button.onclick = () => {
+      if (button.disabled) return;
+      button.disabled = true;
+      message.hidden = false;
+      message.classList.add("screen-entering");
+      saved.push(index);
+      try { localStorage.setItem(gardenKey, JSON.stringify(saved)); } catch {}
+      updateGarden();
+      if (!gardenEnding.hidden) {
+        gardenEnding.classList.add("garden-complete");
+        gardenEnding.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "instant" : "smooth" });
+      } else {
+        message.scrollIntoView({ block: "nearest", behavior: reducedMotion.matches ? "instant" : "smooth" });
+      }
+    };
+  });
+  updateGarden();
+}
+
 // Muestra la sorpresa o su fecha de apertura.
 function openDoor(index) {
   const surprise = surprises[index];
   const unlocked = available(index);
   document.getElementById("modalDay").textContent = "Día " + (index + 1) + " · " + (firstDayOfDecember + index) + " de diciembre";
   document.getElementById("modalTitle").textContent = unlocked ? surprise.title : "Aún no, mamá";
+  const hasGarden = unlocked && surprise.garden;
+  garden.hidden = !hasGarden;
+  if (hasGarden) buildGarden();
   const hasJourney = unlocked && surprise.journey;
   journey.hidden = !hasJourney;
   document.getElementById("modalDay").hidden = Boolean(hasJourney);
@@ -591,7 +703,7 @@ function openDoor(index) {
   const hasQuiz = unlocked && surprise.quiz;
   const hasHearts = unlocked && surprise.hearts;
   reasons.hidden = !hasHearts;
-  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney);
+  const customGift = Boolean(hasLetter || hasAlbum || hasVoucher || hasQuiz || hasHearts || hasGlobe || hasJourney || hasGarden);
   quiz.hidden = !hasQuiz;
   if (hasQuiz) {
     quizRound.hidden = true;

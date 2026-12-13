@@ -661,3 +661,67 @@ dialog::backdrop { background: #263f4d66; }
   width: 82%;
   transform: rotate(-5deg);
 }
+
+/* Jardín del 21 de diciembre */
+#gift:has(#garden:not([hidden])) { padding: 14px 12px 22px; }
+#garden { color: var(--ink); margin-bottom: 18px; }
+.garden-script {
+  margin: 10px auto;
+  font: 600 1.48rem/1.18 var(--script);
+  text-wrap: balance;
+}
+#flowerCount { margin: 14px 0 8px; font: 600 .85rem system-ui, sans-serif; }
+#flowerBed { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 10px; }
+#flowerBed button {
+  width: 100%;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+#flowerBed button:disabled { opacity: 1; cursor: default; }
+#flowerBed svg { display: block; width: min(100%, 118px); margin: auto; }
+#flowerBed .bloom { opacity: 0; transform: scale(.18) rotate(-35deg); }
+#flowerBed :disabled .bud { opacity: 0; }
+#flowerBed :disabled .bloom { opacity: 1; transform: scale(1) rotate(0); }
+#flowerBed p { margin: 5px 0; font: 1rem/1.32 Georgia, serif; text-wrap: balance; }
+#gardenEnding { position: relative; margin: 24px auto 18px; color: #44738d; }
+.garden-petals { position: absolute; inset: 0; pointer-events: none; }
+.garden-petals i {
+  position: absolute;
+  left: 5%;
+  width: 10px;
+  height: 15px;
+  border-radius: 100% 0 100% 0;
+  background: #df9198;
+  opacity: 0;
+}
+.garden-petals i:nth-child(even) {
+  background: #e5ad48;
+  border-radius: 0;
+  clip-path: polygon(50% 0,65% 38%,100% 50%,65% 62%,50% 100%,35% 62%,0 50%,35% 38%);
+}
+.garden-petals i:nth-child(2) { left: 17%; }
+.garden-petals i:nth-child(3) { left: 30%; background: #97bed2; }
+.garden-petals i:nth-child(4) { left: 43%; }
+.garden-petals i:nth-child(5) { left: 56%; }
+.garden-petals i:nth-child(6) { left: 69%; }
+.garden-petals i:nth-child(7) { left: 81%; background: #97bed2; }
+.garden-petals i:nth-child(8) { left: 93%; }
+@media (prefers-reduced-motion: no-preference) {
+  #flowerBed .bud { transition: opacity .35s; }
+  #flowerBed .bloom { transition: transform .85s cubic-bezier(.2,.75,.3,1.18), opacity .42s; }
+  #flowerBed .screen-entering { animation-delay: .32s; }
+  .garden-complete p { animation: screen-enter .7s ease-out .6s both; }
+  .garden-complete i { animation: garden-flutter 1.9s ease-out .3s; }
+  .garden-complete i:nth-child(even) { animation-delay: .65s; }
+  .garden-complete i:nth-child(3n) { animation-delay: .95s; }
+}
+@keyframes garden-flutter {
+  from { transform: translate(-6px, -85px) rotate(-45deg); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: translate(8px, 36px) rotate(150deg); opacity: 0; }
+}
